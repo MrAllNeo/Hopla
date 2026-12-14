@@ -1,6 +1,12 @@
 package tr.hopla.summit;
 import static java.lang.Math.*;
 class Game {
+ static final int SHOP=4,TRAVEL=5,TASKS=6,SCORES=7;
+ final Wardrobe shop=new Wardrobe();
+ int showHero(){return state==SHOP&&shop.cat==8?shop.index+9:hero;}
+ int gear(int cat){return shop.preview(this,cat);}
+ float pos(float u){return top()+(h-foot-top()-16)*u;}
+ void navigate(int tab){state=tab==0?HOME:tab+3;clear();sfx=5;}
  final Profile profile=new Profile();
  final int[] save=profile.v;
  final int[] pickup=new int[64];
@@ -26,9 +32,9 @@ class Game {
 
  static final int HOME=0,PLAY=1,END=2,PAUSE=3,GAP=88,ZONE=16,POOL=48;
  static final float STEP=1f/120;
- static final int[] MAIN={0xff791e,0xff83b2,0x6ddcff,0xffcd18,0xf4f2fb,0xb878ff,0x4682ff,0x444889,0x7ae157,0xff5644};
- static final int[] LIGHT={0xffd328,0xffa1da,0x83ffff,0xfff946,0x62ffac,0xf88dff,0xffde60,0xafa2ff,0xffaedf,0x58edff};
- static final int[] TRIM={0x12ebdc,0xff4e93,0x4587fe,0x2e2b54,0x192139,0x7336dc,0xff633f,0x9873fb,0x098f78,0x44c8ff};
+ static final int[] MAIN={0xff791e,0xff83b2,0x6ddcff,0xffcd18,0xf4f2fb,0xb878ff,0x4682ff,0x444889,0x7ae157,0xff5644,0xc82e34,0x473977,0xf1f2ff,0x932b61,0x5572a8};
+ static final int[] LIGHT={0xffd328,0xffa1da,0x83ffff,0xfff946,0x62ffac,0xf88dff,0xffde60,0xafa2ff,0xffaedf,0x58edff,0xffb432,0xab83ff,0x44ffff,0xf54c81,0xffda38};
+ static final int[] TRIM={0x12ebdc,0xff4e93,0x4587fe,0x2e2b54,0x192139,0x7336dc,0xff633f,0x9873fb,0x098f78,0x44c8ff,0xffba32,0xf33677,0x3756cc,0x231931,0xcddfff};
  final float[] px=new float[64],pw=new float[64],ex=new float[POOL],ey=new float[POOL],evx=new float[POOL],evy=new float[POOL],life=new float[POOL];
  final int[] type=new int[POOL];
  float h=800,x,y,vx,vy,cam,age,t,bob,wait,boost,trail,coyote,buffer,pose,banner,tilt,cut,foot;
@@ -65,11 +71,18 @@ class Game {
  }
  void pause(){if(state==PLAY){state=PAUSE;clear();}}
  void back(){if(state==PLAY)pause();else if(state==PAUSE)state=PLAY;else state=HOME;}
- float playY(){return .845f*h-foot*.48f;}
+ float playY(){return pos(.766f);}
  void click(float a,float b){
+  float u=(b-top())/(h-foot-top()-16);
+  if(state==HOME||state>=SHOP){
+   if(abs(b-top())<26&&a>276){if(a>340)mute=!mute;else eco=!eco;dirty=true;sfx=5;return;}
+   if(u>.897f){navigate(min(4,(int)(a/80)));return;}
+   if(state==SHOP){shop.click(this,a,u);return;}
+   if(state>=TRAVEL)return;
+  }
   if(state==HOME){
    if(abs(b-top())<31&&a>276){if(a>340)mute=!mute;else eco=!eco;dirty=true;sfx=5;}
-   else if(abs(b-h*.438f)<58&&(a<105||a>295)){hero=(hero+(a<105?9:1))%10;sfx=5;dirty=true;bob=.3f;}
+   else if(abs(b-pos(.36f))<h*.13f&&(a<105||a>295)){do{hero=(hero+(a<105?14:1))%15;}while(hero>=10&&save[Profile.OWN+128+hero-9]==0);sfx=5;dirty=true;bob=.3f;}
    else if(abs(b-playY())<44&&abs(a-200)<140)start();
   }else if(state==PLAY){if(a>335&&abs(b-top())<34)pause();}
   else if(abs(a-200)<140){
@@ -93,7 +106,7 @@ class Game {
   if(grounded){wait+=d;coyote=.095f;if(wait>.64f)combo=0;}else coyote-=d;
   if((held||buffer>0)&&coyote>0){
    float k=min(1,abs(vx)/305);boost=120+143*k*k+min(48,combo*8);
-   vy=(float)sqrt(3200*boost);flip=boost>=186;coyote=buffer=0;grounded=false;started=true;wait=0;sfx=0;burst(false);
+   vy=(float)sqrt(3200*boost);flip=boost>=186;coyote=buffer=0;grounded=false;started=true;wait=0;sfx=0;burst(false);if(gear(3)>0)for(int j=0;j<6;j++)puff(x,y,3,j*48-120,150,.35f);
   }
   buffer-=d;x+=vx*d;
   if(x<17||x>383){x=clamp(x,17,383);vx=-vx*.90f;face=vx>0?1:-1;}
@@ -110,12 +123,12 @@ class Game {
       if(k/ZONE!=high/ZONE){banner=1.45f;sfx=4;}else if(combo>=3)sfx=2;
       advance(k,delta);high=k;if(high>best){best=high;dirty=true;}
      }
-     burst(combo>=3);
+     burst(combo>=3);if(gear(5)>0)for(int j=0;j<8;j++)puff(x,y,4,j*45-157,110,.34f);
     }
    }
   }
   collect(Math.round(y/GAP));
-  if(combo>=3&&!grounded){
+  if((combo>=3||gear(4)>0)&&!grounded){
    trail-=d;if(trail<=0){puff(x-face*9,y+20,2,rnd(50)-25,rnd(45)-20,.36f);trail=(eco||light)?.055f:.026f;}
   }
   for(int i=0;i<POOL;i++)if(life[i]>0){life[i]-=d;ex[i]+=evx[i]*d;ey[i]+=evy[i]*d;evy[i]-=d*(type[i]==2?30:460);}

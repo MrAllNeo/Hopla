@@ -102,9 +102,11 @@ class Mesh extends Art {
   point(0,x-w/2,y+slope+h/2,z);point(1,x+w/2,y-slope+h/2,z);
   point(2,x+w/2,y-slope-h/2,z);point(3,x-w/2,y+slope-h/2,z);q(0,1,2,3,color);
  }
+ int finish;
  void deck(float x,float y,float w,int t,boolean special,boolean home,float shadow,float jump){
   space(x,y,1,0,0,1);
   int a=special?0xffc831:TOP[t],b=special?0xe26719:SIDE[t],l=special?0xfff89b:RIM[t];
+  if(finish>0&&!special){a=Wardrobe.color[finish];b=shade(a,.51f);l=mix(a,WHITE,.65f);}
   float d=home?55:21,f=home?2:1;
   slab(w-17*f,d-4,-13*f,8*f,7*f,0x151344,0x242052);
   slab(w-4*f,d-2,-6*f,11*f,6*f,shade(b,.83f),b);
@@ -122,12 +124,25 @@ class Mesh extends Art {
   }
  }
  void hero(Game g,float x,float y,float size,boolean menu){
-  int id=g.hero,c=MAIN[id],l=LIGHT[id],a=TRIM[id],dark=0x171942;
+  int id=g.showHero(),c=MAIN[id],l=LIGHT[id],a=TRIM[id],dark=0x171942;
+  int suit=g.gear(0),hat=g.gear(1),wings=g.gear(2),move=g.gear(7);
+  if(suit>0){c=Wardrobe.color[suit];a=Wardrobe.color[16-suit];}
   float yaw=menu?.39f*(float)sin(g.t*1.65f)+.21f:g.face*.38f;
   float walk=menu?0:g.grounded?min(1,abs(g.vx)/230)*(float)sin(22*g.age):1;
   float bounce=menu?1.3f*(float)sin(g.t*3.9f):abs(walk)*1.6f;
   float roll=menu?0:g.tilt+g.vx*.00024f;
+  if(move!=0){
+   float rot=menu&&g.state==Game.SHOP&&g.shop.cat==7?g.t*3:g.tilt;
+   switch((move-1)%4){case 0:roll=rot;break;case 1:yaw+=rot;roll=0;break;case 2:roll=2*rot;break;default:roll=-rot;yaw+=rot;}
+  }
   space(x,y,size,yaw,roll,menu?1:1-.17f*(float)sin(g.pose*22.44f));
+  if(wings>0)for(int s=-1;s<=1;s+=2){
+   int tint=Wardrobe.color[wings],kind=(wings-1)%4;
+   for(int i=0;i<4;i++){
+    float wave=(float)sin(g.t*6+i*.5)*3;
+    box(s*(19+i*3),19+i*5+wave,-11,kind==3?16:9,10+i*2+kind*2,4,kind==3?1:3,mix(tint,WHITE,i*.14f),-s*(.42f+kind*.12f));
+   }
+  }
   box(0,19,-9,22,15,8,3,a);
   for(int s=-1;s<=1;s+=2){
    float k=walk*s;
@@ -144,6 +159,11 @@ class Mesh extends Art {
   float b=39+bounce;
   for(int s=-1;s<=1;s+=2){
    switch(id){
+    case 10:box(s*15,b+10,7,5,22,6,2,a,-.68f*s);break;
+    case 11:box(s*14,b+7,2,7,12,14,2,dark);break;
+    case 12:box(s*18,b,0,9,17,14,4,a);box(s*20,b+11,1,2,14,2,1,l);break;
+    case 13:box(s*13,b+12,1,6,18,6,2,dark,-.45f*s);box(s*14,b-10,4,7,16,6,2,a);break;
+    case 14:box(s*17,b,0,6,26,16,2,a);break;
     case 0:case 5:
      box(12*s,b+11,0,11,12,10,1.8f,c,.74f*s);
      box(12*s,b+11,5,6,7,2,1,id==0?0xffd27e:0xffa9e0,.74f*s);break;
@@ -164,6 +184,17 @@ class Mesh extends Art {
   if(id==6||id==9){box(2,b+15,0,3,11,3,1,WHITE,-.38f);box(4,b+20,0,7,7,7,3,id==6?a:l);}
   box(0,b,0,35,28,23,6,c);box(0,b-1,10.7f,31,21,6,5,id==4?0x363250:shade(c,.68f));
   box(0,b-1,13,29,18.5f,4,5,0x101332);box(-2,b+6.3f,15.1f,18,1.4f,.5f,.6f,0x3c467e);
+  if(id==10)box(0,b+9,11,38,4,12,1,dark);
+  if(id==11)box(0,b-7,16,29,8,3,2,a);
+  if(id==14)for(int i=-1;i<=1;i++)box(i*4,b-5,16,2,8,3,1,a);
+  if(hat>0){
+   int color=Wardrobe.color[hat],style=(hat-1)%4;
+   box(0,b+14,3,style==1?45:34,5,27,2,color);
+   if(style==0)for(int i=-1;i<=1;i++)box(i*11,b+19,10,8,10,6,2,color,.7f);
+   if(style==1)box(0,b+20,0,25,11,17,3,color);
+   if(style==2)box(0,b+21,0,7,12,23,3,a);
+   if(style==3)for(int s=-1;s<=1;s+=2)box(s*18,b,2,8,25,16,3,color);
+  }
   boolean blink=g.t%3.8f<.115f;
   for(int s=-1;s<=1;s+=2){
    box(6.4f*s,b,15.6f,4.8f,blink?1.5f:8,2,blink?.7f:2,menu||g.combo<3?0x5cffff:l);

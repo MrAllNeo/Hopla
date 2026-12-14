@@ -15,3 +15,7 @@ Sekiz kategoride 120 kozmetik, beş yeni karakter ve altı nadirlik sınıfı. �
 ## 03 • Seri evrimi ve karakter uzmanlığı
 
 15 ayrı XP kaydı, 100 seviye, her 10 seviyede sınıfa özel eşya ve kalıcı son form var. Seri basamakları 5, 10, 20, 30, 50, 75 ve 100. Kilit, dönüşüm ve XP tavanı test edildi.
+
+## 04 • Kuleler, yedi oyun modu ve müzik
+
+10 kule, 11 özgün müzik döngüsü, klasik, macera, 60 saniye, hardcore, altın avı, kaçış ve günlük rota. Tema dizi sınırı düzeltildi. Fizik ve satın alma testleri tamamlandı. Macera muhafızları sonraki modülde.

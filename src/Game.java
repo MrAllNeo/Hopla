@@ -7,11 +7,17 @@ class Game {
  float flash;
  boolean form(){return (state==PLAY&&combo>=75)||levelOf(showHero())>=100;}
  int effect(){return state==PLAY?combo:0;}
+ final Route route=new Route();
+ String reason="";
+ void finish(String message){
+  if(state!=PLAY)return;
+  reason=message;state=END;clear();sfx=3;dirty=true;
+ }
  final Wardrobe shop=new Wardrobe();
  int showHero(){return state==SHOP&&shop.cat==8?shop.index+9:hero;}
  int gear(int cat){return shop.preview(this,cat);}
  float pos(float u){return top()+(h-foot-top()-16)*u;}
- void navigate(int tab){state=tab==0?HOME:tab+3;clear();sfx=5;}
+ void navigate(int tab){if(tab==2){route.view=save[Profile.TOWER];route.selected=save[Profile.MODE];}state=tab==0?HOME:tab+3;clear();sfx=5;}
  final Profile profile=new Profile();
  final int[] save=profile.v;
  final int[] pickup=new int[64];
@@ -24,7 +30,7 @@ class Game {
   int i=floor&63;
   if(floor<1||floor>=next||pickup[i]==0||abs(px[i]-x)>22||abs(y-floor*GAP)>29)return;
   boolean jewel=pickup[i]==2;
-  pickup[i]=0;loot++;save[Profile.LOOT]++;earn(jewel?0:4,jewel?1:0);sfx=5;
+  pickup[i]=0;loot++;save[Profile.LOOT]++;earn(jewel?0:4,jewel?1:0);sfx=5;route.record(this);
   for(int j=0;j<4;j++)puff(x,y+15,0,60*j-90,115,.28f);
  }
  void advance(int k,int delta){
@@ -51,28 +57,30 @@ class Game {
  boolean grounded,held,started,eco,light,mute,dirty,flip;
  float top(){return 36+cut;}
  float base(){return h-174-foot;}
- int zone(){return high/ZONE%6;}
+ int zone(){return route.sky(high);}
+ int layout;
+ int tile(int n){layout=layout*1664525+1013904223;return (layout>>>1)%n;}
  int rnd(int n){seed=seed*1664525+1013904223;return (seed>>>1)%n;}
  static float clamp(float a,float lo,float hi){return min(hi,max(lo,a));}
  void platforms(){
   int need=(int)((cam+h)/GAP)+6;
   while(next<=need){
    int i=next++&63,k=next-1;
-   float w=k==0?398:k%ZONE==0?261:max(103,167-k*.58f)+rnd(27);
+   float w=k==0?398:k%ZONE==0?261:max(103,167-k*.58f)+tile(27);
    float c=k==1?152:k==2?252:k==3?313:200;
    if(k>3){
-    float prev=px[(i+63)&63];int d=prev<143?1:prev>257?-1:rnd(2)*2-1;
-    c=clamp(prev+d*(74+rnd(83)),6+w/2,394-w/2);
+    float prev=px[(i+63)&63];int d=prev<143?1:prev>257?-1:tile(2)*2-1;
+    c=clamp(prev+d*(74+tile(83)),6+w/2,394-w/2);
    }
    px[i]=c;pw[i]=w;
    int hash=((k*1103515245+mapSeed)>>>9)%101;
-   pickup[i]=k==0?0:hash<4?2:hash<48?1:0;
+   pickup[i]=k==0?0:hash<4?2:(hash<48||route.mode==4)?1:0;
   }
  }
  void clear(){dir=0;held=false;buffer=0;}
  void start(){
   clear();attempt++;seed=628417+7919*attempt;
-  runXP=0;flash=0;mapSeed=seed;gold=gems=loot=0;recordPaid=false;
+  reason="";route.init(this);runXP=0;flash=0;layout=mapSeed=seed;gold=gems=loot=0;recordPaid=false;
   for(int i=0;i<POOL;i++)life[i]=0;
   high=level=combo=longest=next=0;x=200;face=1;
   age=y=vx=vy=cam=wait=boost=trail=pose=banner=coyote=tilt=0;
@@ -87,12 +95,14 @@ class Game {
    if(abs(b-top())<26&&a>276){if(a>340)mute=!mute;else eco=!eco;dirty=true;sfx=5;return;}
    if(u>.897f){navigate(min(4,(int)(a/80)));return;}
    if(state==SHOP){shop.click(this,a,u);return;}
+   if(state==TRAVEL)route.choose(this,a,u);
    if(state>=TRAVEL)return;
   }
   if(state==HOME){
    if(abs(b-top())<31&&a>276){if(a>340)mute=!mute;else eco=!eco;dirty=true;sfx=5;}
    else if(abs(b-pos(.36f))<h*.13f&&(a<105||a>295)){do{hero=(hero+(a<105?14:1))%15;}while(hero>=10&&save[Profile.OWN+128+hero-9]==0);sfx=5;dirty=true;bob=.3f;}
-   else if(abs(b-playY())<44&&abs(a-200)<140)start();
+   else if(abs(u-.655f)<.048f)navigate(2);
+   else if(abs(b-playY())<min(44,h*.058f)&&abs(a-200)<140)start();
   }else if(state==PLAY){if(a>335&&abs(b-top())<34)pause();}
   else if(abs(a-200)<140){
    if(abs(b-h*.5f-59)<40){if(state==PAUSE){clear();state=PLAY;sfx=5;}else start();}
@@ -109,28 +119,30 @@ class Game {
  void tick(){
   final float d=STEP;t+=d;bob=max(0,bob-d);
   if(state!=PLAY)return;
+  route.update(this);if(state!=PLAY)return;
   flash=max(0,flash-d);age+=d;pose=max(0,pose-d);banner=max(0,banner-d);
   if(dir!=0){vx=clamp(vx+dir*(grounded?1760:1290)*d,-352,352);face=dir;}
-  else vx*=grounded?.853f:.971f;
+  else vx*=grounded?(route.map==2?.991f:.853f):.971f;
   if(grounded){wait+=d;coyote=.095f;if(wait>.64f)combo=0;}else coyote-=d;
   if((held||buffer>0)&&coyote>0){
    float k=min(1,abs(vx)/305);boost=120+143*k*k+min(48,combo*8);
-   vy=(float)sqrt(3200*boost);flip=boost>=186||combo>=30||gear(7)>0;coyote=buffer=0;grounded=false;started=true;wait=0;sfx=0;burst(false);if(gear(3)>0)for(int j=0;j<6;j++)puff(x,y,3,j*48-120,150,.35f);
+   if(route.map==9&&level%ZONE==0)boost+=70;
+   vy=(float)sqrt(2*route.gravity()*boost);flip=boost>=186||combo>=30||gear(7)>0;coyote=buffer=0;grounded=false;started=true;wait=0;sfx=0;burst(false);if(gear(3)>0)for(int j=0;j<6;j++)puff(x,y,3,j*48-120,150,.35f);
   }
   buffer-=d;x+=vx*d;
   if(x<17||x>383){x=clamp(x,17,383);vx=-vx*.90f;face=vx>0?1:-1;}
   if(grounded&&abs(x-px[level&63])>pw[level&63]*.5f+8){grounded=false;vy=0;}
   if(!grounded){
-   float old=y;vy-=1600*d;y+=vy*d;
-   if(flip)tilt=clamp(1-vy/(float)sqrt(3200*boost),0,1)*6.2831853f*face;
+   float old=y;vy-=route.gravity()*d;y+=vy*d;
+   if(flip)tilt=clamp(1-vy/(float)sqrt(2*route.gravity()*boost),0,1)*6.2831853f*face;
    if(vy<=0){
     int k=(int)floor(old/GAP);
     if(k>=0&&y<=k*GAP&&k<next&&abs(x-px[k&63])<=pw[k&63]*.5f+8){
      grounded=true;tilt=0;pose=.14f;y=k*GAP;vy=0;wait=0;
-     int delta=k-high;combo=delta>0?combo+1:0;longest=max(longest,combo);level=k;sfx=1;
+     int delta=k-high;if(route.mode==3&&delta<=0){finish("Seri bozuldu");return;}combo=delta>0?combo+1:0;longest=max(longest,combo);level=k;sfx=1;
      if(delta>0){
       if(k/ZONE!=high/ZONE){banner=1.45f;sfx=4;}else if(combo>=3)sfx=2;
-      advance(k,delta);high=k;if(high>best){best=high;dirty=true;}
+      advance(k,delta);high=k;route.record(this);
      }
      burst(combo>=3);if(gear(5)>0)for(int j=0;j<8;j++)puff(x,y,4,j*45-157,110,.34f);
     }
@@ -145,6 +157,6 @@ class Game {
   float goal=max(high*GAP-62,y-h*.20f);
   if(high>=3)cam+=min(128,26+high*.59f)*d;
   cam+=max(0,goal-cam)*.082f;platforms();
-  if(y<cam-108){state=END;clear();sfx=3;dirty=true;}
+  if(y<cam-108)finish("Düştün");
  }
 }

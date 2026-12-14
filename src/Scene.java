@@ -49,7 +49,7 @@ final class Scene extends Mesh {
   arrows(g.pos(.36f),50);
   panel(200,g.pos(.568f),232,40,WHITE);
   word(Wardrobe.heroes[g.hero]+"   •   Sv. "+g.levelOf(g.hero),200,g.pos(.568f),19,200,WHITE);
-  button("Klasik   •   Gök Adalar",200,g.pos(.655f),272,41,false);
+  button(Route.modes[g.save[9]]+"  •  "+Route.names[g.save[10]],200,g.pos(.655f),272,41,false);
   action(g.playY(),Art.PLAY);
   panel(200,g.pos(.852f),251,29,WHITE);word("Basılı tutarak art arda zıpla",200,g.pos(.852f),14,224,WHITE);
  }
@@ -64,12 +64,40 @@ final class Scene extends Mesh {
   word(w.owned(g)?"Koleksiyonunda":w.index>=16?"Özel eşya":w.cost()+(w.money()==0?" altın":" elmas"),200,g.pos(.702f),15,297,0xa1faff);
   button(w.price(g),200,g.pos(.788f),277,min(58,h*.082f),!w.equipped(g));
  }
+ void routePage(Game g){
+  Route r=g.route;
+  panel(200,g.pos(.145f),357,g.h*.143f,WHITE);
+  word(Route.modes[r.selected],200,g.pos(.12f),23,224,GOLD);
+  arrows(g.pos(.125f),38);
+  word(Route.rules[r.selected],200,g.pos(.18f),14,315,WHITE);
+  arrows(g.pos(.373f),47);
+  img(CARD,200,g.pos(.69f),342,g.h*.314f,WHITE,1);
+  word(Route.names[r.view]+" Kulesi",200,g.pos(.584f),23,288,GOLD);
+  word(Route.hint[r.view],200,g.pos(.642f),14,305,WHITE);
+  word("Rekor "+g.save[Profile.RECORD+r.selected*10+r.view]+"   •   "+(g.save[250+r.view]==0?"50. katta özel ödül":"Ödül alındı"),200,g.pos(.704f),14,302,0x81ffff);
+  button(r.unlocked(g)?"Seç ve dön":r.price()>g.save[0]?(r.price()-g.save[0])+" altın eksik":r.price()+" altın • Aç ve seç",200,g.pos(.787f),281,min(57,g.h*.08f),true);
+ }
+ void routeFX(Game g){
+  if(g.route.hot()){
+   float y=g.base()+g.cam-g.route.lava;
+   if(y<g.h){
+    tex(0,y,400,g.h-y,.5f,.5f,.5f,.5f,0xff351b,.92f);
+    for(int i=0;i<21;i++)icon(DOT,i*20,y+5*(float)sin(i+g.age*5),32,0xff9323,1);
+    img(TRACK,200,y-4,400,6,GOLD,1);
+   }
+  }
+  if(g.route.map==8&&g.age%5<.12f)tex(0,0,400,g.h,.5f,.5f,.5f,.5f,0xa3baff,.25f);
+  if(g.route.timed()){
+   panel(200,g.top()+49,56,30,WHITE);digits((int)ceil(60-g.route.clock),200,g.top()+49,17,GOLD);
+   if(g.route.mode==4){panel(323,g.top()+84,109,29,WHITE);icon(CUP,293,g.top()+84,18,WHITE,1);digits(g.loot,340,g.top()+84,17,GOLD);}
+  }
+ }
  void hud(Game g){
   float y=g.top(),b=g.h-76-g.foot;
   img(BADGE,66,y,112,48,WHITE,.98f);label(FLOOR,41,y,15,0x8cffff);digits(g.high,87,y,g.high>=1000?17:23,WHITE);
-  img(BADGE,223,y,177,46,WHITE,.96f);label(zones[sky],223,y-5,17,WHITE);
+  img(BADGE,223,y,177,46,WHITE,.96f);word(Route.names[sky],223,y-5,15,154,WHITE);
   img(TRACK,223,y+10,128,5,0x645b99,1);
-  float progress=128*((g.high%ZONE)+1f)/ZONE;img(TRACK,159+progress/2,y+10,progress,5,TOP[sky],1);
+  float progress=128*((g.high%ZONE)+1f)/ZONE;img(TRACK,159+progress/2,y+10,progress,5,TOP[sky%6],1);
   img(NAV,364,y,47);icon(STOP,364,y-1,23,WHITE,1);
   img(BADGE,306,y+46,156,31,WHITE,.91f);
   icon(DOT,248,y+46,15,GOLD,1);digits(g.gold,282,y+46,15,GOLD);
@@ -79,7 +107,7 @@ final class Scene extends Mesh {
    label(N10,65,y+48,14,GOLD);digits(g.combo,89,y+48,18,GOLD);
    if(g.combo>=3)icon(symbols[g.hero%10],135,y+48,26,LIGHT[g.hero],1);
   }
-  if(g.banner>0){img(BADGE,200,g.h*.246f,239,54,WHITE,1);label(zones[sky],200,g.h*.246f,26,TOP[sky]);}
+  if(g.banner>0){img(BADGE,200,g.h*.246f,239,54,WHITE,1);word(Route.names[sky]+" • "+(g.high/16+1),200,g.h*.246f,20,207,GOLD);}
   for(int i=0;i<3;i++){
    boolean press=i==0?g.dir<0:i==1?g.dir>0:g.held;
    float x=i==2?331:60+104*i,size=(i==2?111:94)*(press?.91f:1),yy=b+(press?4:0);
@@ -92,26 +120,26 @@ final class Scene extends Mesh {
   boolean pause=g.state==Game.PAUSE;float mid=g.h*.5f;
   tex(0,0,400,g.h,.5f,.5f,.5f,.5f,0x090731,.58f);
   img(CARD,200,mid,333,368,WHITE,1);
-  label(pause?Art.PAUSE:g.high>g.previous?NEWBEST:OVER,200,mid-124,41,GOLD);
-  label(FLOOR,131,mid-65,19,0x8bfafa);label(MAX,269,mid-65,19,0x8bfafa);
-  digits(g.high,131,mid-26,38,WHITE);digits(g.longest,269,mid-26,38,WHITE);
+  word(pause?"MOLA":g.route.points(g)>g.previous?"YENİ REKOR!":g.reason,200,mid-126,29,300,GOLD);
+  if(g.route.mode==4)word("HAZİNE",131,mid-65,15,100,WHITE);else label(FLOOR,131,mid-65,19,0x8bfafa);label(MAX,269,mid-65,19,0x8bfafa);
+  digits(g.route.points(g),131,mid-26,38,WHITE);digits(g.longest,269,mid-26,38,WHITE);
   word("+"+g.gold+" altın   +"+g.gems+" elmas   +"+g.runXP+" XP",200,mid+7,15,287,GOLD);
   action(mid+59,pause?RESUME:RETRY);label(MENU,200,mid+131,23,WHITE);
  }
  void build(Game g){
   n=0;boolean menu=g.state==Game.HOME||g.state>=Game.SHOP;
-  float h=g.h,base=g.base(),ph=base+g.cam-g.y;sky=menu?0:g.zone();
+  float h=g.h,base=g.base(),ph=base+g.cam-g.y;sky=menu?(g.state==Game.TRAVEL?g.route.view:g.save[10]):g.zone();
   float height=max(853.34f,h),off=(height-h)*(.5f+.44f*(float)sin(g.cam*.0009f));
   tex(0,-off,400,height,0,0,1,1,WHITE,1);solid=n;
   finish=g.gear(6);float deckY=g.pos(.466f)+3*(float)sin(g.t*2.2f);
-  if(menu)deck(200,deckY,211,0,false,true,0,0);
+  if(menu)deck(200,deckY,211,sky%6,false,true,0,0);
   else{
    int first=max(0,(int)((g.cam+base-h-30)/GAP));
    for(int k=first;k<g.next;k++){
     float yy=base+(g.cam-k*GAP);if(yy< -48)break;
     float delta=g.y-k*GAP;
     if(g.pickup[k&63]!=0)treasure(g.px[k&63],yy-23+2*(float)sin(k+g.t*4),g.pickup[k&63]==2,.92f*(float)sin(k+g.t*3));
-    deck(g.px[k&63],yy,g.pw[k&63],k/ZONE%6,k!=0&&k%ZONE==0,false,delta>=0&&delta<220?g.x-g.px[k&63]:999,delta);
+    deck(g.px[k&63],yy,g.pw[k&63],g.route.sky(k)%6,k!=0&&k%ZONE==0,false,delta>=0&&delta<220?g.x-g.px[k&63]:999,delta);
    }
   }
   heroStart=n;
@@ -120,7 +148,7 @@ final class Scene extends Mesh {
   overlay=n;int id=g.showHero();
   for(int j=0;j<((g.eco||g.light)?9:21);j++){
    float x=(j*163+22)%400,y=(j*127+g.cam*.29f+g.t*13)%h;
-   if(!menu||abs(x-200)>83)icon(SPARK,x,y,6+j%7,WHITE,.44f+.34f*(float)sin(g.t*3+j));
+   if(!menu||abs(x-200)>83)icon(sky==1?FLOWER:sky==7?BUBBLE:sky==2?SNOW:SPARK,x,y,6+j%7,sky==1?0xffbadc:WHITE,.44f+.34f*(float)sin(g.t*3+j));
   }
   if(menu){
    for(int j=0;j<8;j++){
@@ -130,7 +158,7 @@ final class Scene extends Mesh {
     int tint=choice>0?Wardrobe.color[choice]:LIGHT[id];
     icon(GLOW,x,y,53,tint,.73f);icon(symbols[(choice==0?id:choice)%10],x,y,13+j%3*4,tint,1);
    }
-   header(g);if(g.state==Game.HOME)home(g);else if(g.state==Game.SHOP)shop(g);
+   header(g);if(g.state==Game.HOME)home(g);else if(g.state==Game.SHOP)shop(g);else if(g.state==Game.TRAVEL)routePage(g);
   }else{
    for(int i=0;i<POOL;i++)if(g.life[i]>0){
     float x=g.ex[i],y=base+(g.cam-g.ey[i]),a=min(1,g.life[i]*4);
@@ -154,7 +182,7 @@ final class Scene extends Mesh {
     if(g.combo>=30&&!g.grounded){
      for(int j=0;j<6;j++)img(TRACK,g.x+(j%2==0?-1:1)*(26+j*4),ph-52+j*11,2,34,WHITE,.62f);
     }
-    hud(g);
+    routeFX(g);hud(g);
     if(g.flash>0){
      img(BADGE,200,h*.34f,295,58,WHITE,1);
      word("100 SERİ  •  EFSANE",200,h*.34f,24,260,GOLD);

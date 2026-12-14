@@ -23,17 +23,27 @@ public class Main extends Activity {
   super.onWindowFocusChanged(focus);if(focus)immersive();else if(screen!=null)screen.suspendGame();
  }
  public void onBackPressed(){if(screen.mode==Game.HOME)finish();else screen.queueEvent(()->screen.g.back());}
- protected void onResume(){super.onResume();screen.onResume();screen.running=true;Choreographer.getInstance().postFrameCallback(screen);}
+ protected void onResume(){super.onResume();screen.audible=true;screen.onResume();screen.running=true;Choreographer.getInstance().postFrameCallback(screen);}
  protected void onPause(){
-  screen.running=false;Choreographer.getInstance().removeFrameCallback(screen);
+  screen.audible=false;screen.changeTrack(-1);screen.running=false;Choreographer.getInstance().removeFrameCallback(screen);
   screen.suspendGame();screen.onPause();super.onPause();
  }
  protected void onDestroy(){screen.audio.release();super.onDestroy();}
  static final class Screen extends GLSurfaceView implements GLSurfaceView.Renderer,Choreographer.FrameCallback {
+  int musicIndex=-1;
+  volatile boolean audible;
+  MediaPlayer player;
+  final int[] tracks={R.raw.music0,R.raw.music1,R.raw.music2,R.raw.music3,R.raw.music4,R.raw.music5,R.raw.music6,R.raw.music7,R.raw.music8,R.raw.music9,R.raw.music10};
+  void changeTrack(int index){
+   if(player!=null){player.release();player=null;}
+   if(index<0||!audible)return;
+   player=MediaPlayer.create(getContext(),tracks[index]);
+   if(player!=null){player.setLooping(true);player.setVolume(.25f,.25f);player.start();}
+  }
   final Game g=new Game();
   final Scene scene=new Scene();
   final FloatBuffer buf=ByteBuffer.allocateDirect(scene.data.length*4).order(ByteOrder.nativeOrder()).asFloatBuffer();
-  final int[] textures=new int[7],sounds=new int[6];
+  final int[] textures=new int[11],sounds=new int[6];
   final SharedPreferences prefs;
   final SoundPool audio;
   volatile int mode;
@@ -69,7 +79,7 @@ public class Main extends Activity {
    }
    return super.onApplyWindowInsets(i);
   }
-  void suspendGame(){queueEvent(()->{g.pause();g.clear();last=0;debt=0;});}
+  void suspendGame(){queueEvent(()->{g.pause();musicIndex=-1;g.clear();last=0;debt=0;});}
   public void doFrame(long nanos){
    if(!running)return;
    long period=mode==Game.PLAY?16600000L:33200000L;
@@ -110,14 +120,14 @@ public class Main extends Activity {
    if(ok[0]==0)throw new RuntimeException(glGetProgramInfoLog(program));
    glDeleteShader(vs);glDeleteShader(fs);glUseProgram(program);
    mat=glGetUniformLocation(program,"solid");sz=glGetUniformLocation(program,"size");
-   glGenTextures(7,textures,0);
-   for(int i=0;i<7;i++){
+   glGenTextures(11,textures,0);
+   for(int i=0;i<11;i++){
     glBindTexture(GL_TEXTURE_2D,textures[i]);
     glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE);
-    try(InputStream stream=getContext().getAssets().open(i==6?"ui.png":"sky"+i+".jpg")){
+    try(InputStream stream=getContext().getAssets().open(i==10?"ui.png":"sky"+i+".jpg")){
      BitmapFactory.Options o=new BitmapFactory.Options();
-     if(i!=6){o.inPreferredConfig=Bitmap.Config.RGB_565;if(low)o.inSampleSize=2;}
+     if(i!=10){o.inPreferredConfig=Bitmap.Config.RGB_565;if(low)o.inSampleSize=2;}
      Bitmap bitmap=BitmapFactory.decodeStream(stream,null,o);GLUtils.texImage2D(GL_TEXTURE_2D,0,bitmap,0);bitmap.recycle();
     }catch(IOException e){throw new RuntimeException(e);}
    }
@@ -132,13 +142,15 @@ public class Main extends Activity {
    if(g.state==Game.PLAY&&!low){
     if(dt>.023f)slow++;if(++perf>=100){if(slow>24)g.light=true;perf=slow=0;}
    }
-   g.cut=pad;g.foot=bottom;debt+=min(.1f,dt);
+   g.route.day=(int)(System.currentTimeMillis()/86400000L);g.cut=pad;g.foot=bottom;debt+=min(.1f,dt);
    while(debt>=Game.STEP){g.tick();debt-=Game.STEP;}
    if(g.sfx>=0){if(!g.mute)audio.play(sounds[g.sfx],.65f,.65f,1,0,g.sfx==2?1+min(g.combo,12)*.04f:1);g.sfx=-1;}
    if(g.dirty){
     prefs.edit().putString("profile",g.profile.encode()).putInt("record",g.best).putInt("who",g.hero).putBoolean("low",g.eco).putBoolean("mute",g.mute).apply();g.dirty=false;
    }
    if(small!=(g.eco||g.light)){small=g.eco||g.light;post(resize);}
+   int track=g.mute||g.state!=Game.PLAY?-1:g.combo>=100?10:g.route.map;
+   if(track!=musicIndex){musicIndex=track;post(()->changeTrack(track));}
    mode=g.state;scene.build(g);
    buf.clear();buf.put(scene.data,0,scene.n);buf.flip();
    buf.position(0);glVertexAttribPointer(0,3,GL_FLOAT,false,24,buf);
@@ -149,7 +161,7 @@ public class Main extends Activity {
    glDepthRangef(.5f,1);glDrawArrays(GL_TRIANGLES,6,scene.heroStart/6-6);
    glDepthRangef(0,.49f);glDrawArrays(GL_TRIANGLES,scene.heroStart/6,(scene.overlay-scene.heroStart)/6);
    glDisable(GL_DEPTH_TEST);glEnable(GL_BLEND);glUniform1i(mat,0);
-   glBindTexture(GL_TEXTURE_2D,textures[6]);glDrawArrays(GL_TRIANGLES,scene.overlay/6,(scene.n-scene.overlay)/6);
+   glBindTexture(GL_TEXTURE_2D,textures[10]);glDrawArrays(GL_TRIANGLES,scene.overlay/6,(scene.n-scene.overlay)/6);
    glDisable(GL_BLEND);
   }
  }

@@ -141,12 +141,12 @@ final class Scene extends Mesh {
   if(g.route.hot()){
    float y=g.base()+g.cam-g.route.lava;
    if(y<g.h){
-    tex(0,y,400,g.h-y,.5f,.5f,.5f,.5f,0xff351b,.92f);
+    tex(0,y,400,g.h-y,Mesh.DOT_U,Mesh.DOT_V,Mesh.DOT_U,Mesh.DOT_V,0xff351b,.92f);
     for(int i=0;i<21;i++)icon(DOT,i*20,y+5*(float)sin(i+g.age*5),32,0xff9323,1);
     img(TRACK,200,y-4,400,6,GOLD,1);
    }
   }
-  if(g.route.map==8&&g.age%5<.12f)tex(0,0,400,g.h,.5f,.5f,.5f,.5f,0xa3baff,.25f);
+  if(g.route.map==8&&g.age%5<.12f)tex(0,0,400,g.h,Mesh.DOT_U,Mesh.DOT_V,Mesh.DOT_U,Mesh.DOT_V,0xa3baff,.25f);
   if(g.route.timed()){
    panel(200,g.top()+49,56,30,WHITE);digits((int)ceil(60-g.route.clock),200,g.top()+49,17,GOLD);
    if(g.route.mode==4){panel(323,g.top()+84,109,29,WHITE);icon(CUP,293,g.top()+84,18,WHITE,1);digits(g.loot,340,g.top()+84,17,GOLD);}
@@ -178,7 +178,7 @@ final class Scene extends Mesh {
  }
  void dialog(Game g){
   boolean pause=g.state==Game.PAUSE;float mid=g.h*.5f;
-  tex(0,0,400,g.h,.5f,.5f,.5f,.5f,0x090731,.58f);
+  tex(0,0,400,g.h,Mesh.DOT_U,Mesh.DOT_V,Mesh.DOT_U,Mesh.DOT_V,0x090731,.58f);
   img(CARD,200,mid,348,414,WHITE,1);
   word(pause?"MOLA":g.route.points(g)>g.previous?"YENİ REKOR!":g.reason,200,mid-126,29,300,GOLD);
   if(g.route.mode==4)word("HAZİNE",131,mid-65,15,100,WHITE);else label(FLOOR,131,mid-65,19,0x8bfafa);label(MAX,269,mid-65,19,0x8bfafa);

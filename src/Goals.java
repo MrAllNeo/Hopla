@@ -46,18 +46,31 @@ class Goals {
   g.save[DAILY+1]+=delta;if(g.combo==15)g.save[DAILY+2]++;
   g.save[DAILY+3]|=1<<g.hero;g.save[WEEKLY+2]+=delta;
  }
+ int closest(Game g){
+  int pick=-1;float best=-1;
+  for(int i=0;i<8;i++)if(g.save[360+4*i]==0){
+   float ratio=value(g,i)/(float)target[i];
+   if(ratio>=1)return i;
+   if(i==7&&g.save[MODE]!=1)continue;
+   if(ratio>best){best=ratio;pick=i;}
+  }
+  if(pick<0&&g.save[388]==0)return 7;
+  return pick;
+ }
+ int suggestedPage(Game g){
+  for(int i=0;i<2;i++)if(g.save[(i==0?DAILY:WEEKLY)+4]==0&&ready(g,i))return i;
+  int pick=closest(g);return pick<0?0:2+pick/4;
+ }
  String next(Game g){
-  for(int i=0;i<8;i++)if(g.save[360+i*4]==0){
-   int n=target[i]-value(g,i);
-   if(n<=0)return "Ödül hazır • "+title[i];
-  }
-  int pick=0;
-  for(int i=1;i<8;i++){
-   int n=target[i]-value(g,i);
-   if(n>0&&(g.save[360+pick*4]!=0||n<target[pick]-value(g,pick)))pick=i;
-  }
-  if(g.save[360+pick*4]!=0)return "Tüm başarımlar açıldı!";
-  return title[pick]+" • "+(target[pick]-value(g,pick))+" "+unit[pick]+" kaldı";
+  int page=suggestedPage(g);
+  if(page<2&&ready(g,page)&&g.save[(page==0?DAILY:WEEKLY)+4]==0)
+   return page==0?"Günlük sandığın hazır!":"Haftalık sandığın hazır!";
+  int pick=closest(g);
+  if(pick<0)return "Tüm başarımlar açıldı!";
+  int gap=target[pick]-value(g,pick);
+  if(gap<=0)return "Ödül hazır • "+title[pick];
+  if(pick==7)return "Macera • İlk muhafızı geç";
+  return title[pick]+" • "+gap+" "+unit[pick]+" kaldı";
  }
  void click(Game g,float a,float u){
   if(u<.18f){page=min(3,(int)(a/100));notice="";return;}

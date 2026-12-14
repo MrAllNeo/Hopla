@@ -31,3 +31,7 @@ Günlük ve haftalık üçer hedef, iki sandık, sekiz unvan ve özel ödüller.
 ## 07 • Skor istemcisi ve çevrim içi sıralama servisi
 
 Klasik Gök Adalar rekoru yalnızca Gönder ile paylaşılır. HTTPS sunucusu ayarlanabilir. Sunucu yerelde sıralama, düşük skor ve hatalı giriş testlerini geçti. Genel sunucu henüz yayımlanmadı.
+
+## 08 • Görsel denetim ve yük testleri
+
+Yeni kulelerin manzaraları, lav ve tehlike uyarıları düzeltildi. Kule seçimi menüye döner. Sıradaki hedefe dokunmak görev sayfasını açar. 90. seviyede 30 elmas verilir. Otomatik oyuncu 80 denemenin tamamında 96. kata ulaştı. 15.360 genel ve 6.000 yoğun sahne sınandı. En yüksek kullanım 14.046 / 16.000 köşe oldu.

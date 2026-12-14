@@ -65,14 +65,14 @@ final class Guardian {
    else if(kind%4==3)strip(m,131,138,a,g);
    else strip(m,lane()-48,96,a,g);
   }
-  if(impact>0)m.tex(0,0,400,g.h,.5f,.5f,.5f,.5f,0xff2244,impact);
+  if(impact>0)m.tex(0,0,400,g.h,Mesh.DOT_U,Mesh.DOT_V,Mesh.DOT_U,Mesh.DOT_V,0xff2244,impact);
   m.panel(200,g.top()+174,254,33,Mesh.WHITE);
   m.word(names[kind],149,g.top()+174,15,120,Scene.GOLD);
   m.digits(base+12-g.high,220,g.top()+174,15,Mesh.WHITE);
   for(int i=0;i<3;i++)m.icon(Art.HEART,251+i*21,g.top()+174,17,i<lives?0xff638a:0x69537d,1);
  }
  void strip(Scene m,float x,float width,float a,Game g){
-  m.tex(x,0,width,g.h,.5f,.5f,.5f,.5f,0xff1849,a);
+  m.tex(x,0,width,g.h,Mesh.DOT_U,Mesh.DOT_V,Mesh.DOT_U,Mesh.DOT_V,0xff1849,a);
   m.img(Art.TRACK,x+width*.5f,g.h*.42f,width*cycle/1.28f,6,0xff3454,1);
   m.icon(Art.BOLT,x+width*.5f,g.h*.42f-30,30,0xffee81,1);
  }

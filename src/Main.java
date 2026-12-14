@@ -199,7 +199,7 @@ public class Main extends Activity {
    if(g.state==Game.PLAY&&!low){
     if(dt>.023f)slow++;if(++perf>=100){if(slow>24)g.light=true;perf=slow=0;}
    }
-   int today=(int)(System.currentTimeMillis()/86400000L);if(today!=g.route.day){g.route.day=today;g.goals.reset(g);if(g.save[330]!=today){g.save[330]=today;g.save[320]=0;g.dirty=true;}}g.cut=pad;g.foot=bottom;debt+=min(.1f,dt);
+   int today=(int)(System.currentTimeMillis()/86400000L);if(today!=g.route.day&&g.state!=Game.PLAY&&g.state!=Game.PAUSE){g.route.day=today;g.goals.reset(g);if(g.save[330]!=today){g.save[330]=today;g.save[320]=0;if(g.save[9]==6)g.best=0;g.dirty=true;}}g.cut=pad;g.foot=bottom;debt+=min(.1f,dt);
    while(debt>=Game.STEP){g.tick();debt-=Game.STEP;}
    if(g.sfx>=0){if(!g.mute)audio.play(sounds[g.sfx],.65f,.65f,1,0,g.sfx==2?1+min(g.combo,12)*.04f:1);g.sfx=-1;}
    if(g.dirty){

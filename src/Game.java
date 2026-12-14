@@ -47,7 +47,9 @@ class Game {
   goals.climbed(this,delta);
   int xp=delta*10+Math.min(10,combo);
   runXP+=xp;
+  int oldLevel=levelOf(hero);
   save[Profile.XP+hero]=min(23760,save[Profile.XP+hero]+xp);
+  if(oldLevel<90&&levelOf(hero)>=90)earn(0,30);
   if(combo==100)flash=1.2f;
   earn(amount,0);
  }
@@ -108,13 +110,14 @@ class Game {
     else if(web&&u>.707f&&u<.851f&&!busy)net=a<133?3:a<267?1:2;
     else if(!web&&u<.3f)route.view=(route.view+(a<200?9:1))%10;
    }
-   if(state==TRAVEL)route.choose(this,a,u);
+   if(state==TRAVEL){route.choose(this,a,u);return;}
    if(state>=TRAVEL)return;
   }
   if(state==HOME){
    if(abs(b-top())<31&&a>276){if(a>340)mute=!mute;else eco=!eco;dirty=true;sfx=5;}
    else if(abs(b-pos(.36f))<h*.13f&&(a<105||a>295)){do{hero=(hero+(a<105?14:1))%15;}while(hero>=10&&save[Profile.OWN+128+hero-9]==0);sfx=5;dirty=true;bob=.3f;}
    else if(abs(u-.655f)<.048f)navigate(2);
+   else if(u>.825f&&u<.886f&&save[2]>0){goals.page=goals.suggestedPage(this);navigate(3);}
    else if(abs(b-playY())<min(44,h*.058f)&&abs(a-200)<140)start();
   }else if(state==PLAY){if(a>335&&abs(b-top())<34)pause();}
   else if(abs(a-200)<140){

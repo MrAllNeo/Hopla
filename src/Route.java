@@ -35,7 +35,7 @@ class Route {
     g.save[GOLD]-=price();g.save[MAP+view]=1;
    }
    mode=g.save[MODE]=selected;map=g.save[TOWER]=view;
-   g.state=Game.HOME;g.dirty=true;g.sfx=4;
+   g.best=g.save[key()];g.state=Game.HOME;g.dirty=true;g.sfx=4;
   }
  }
  void update(Game g){

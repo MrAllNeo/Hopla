@@ -6,3 +6,4 @@ javac -J-XX:TieredStopAtLevel=1 -encoding UTF-8 -d build/test $(find src -name "
 java -Xmx128m -XX:ActiveProcessorCount=2 -cp build/test tr.hopla.summit.Sim
 java -cp build/test tr.hopla.summit.Features
 python3 server/test_scores.py
+java -cp build/test tr.hopla.summit.QA

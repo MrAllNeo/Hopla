@@ -2,6 +2,7 @@ package tr.hopla.summit;
 import static tr.hopla.summit.Game.*;
 import static java.lang.Math.*;
 class Mesh extends Art {
+ static final float DOT_U=(DOT[0]+DOT[2]/2f)/1024f,DOT_V=(DOT[1]+DOT[3]/2f)/2048f;
  // Position, packed ABGR, UV. Reuse one array for the entire scene.
  final float[] data=new float[6*16000];
  int n,solid,overlay;

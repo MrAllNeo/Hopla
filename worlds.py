@@ -1,9 +1,10 @@
 # Hand-built, layered environments. Reuses vector primitives in art.py.
+import art
 from art import *
 import subprocess
 for idx,p in enumerate([['462576','ff9b55','ffe89f','be5728'],['0c2b64','048aaf','21d3bd','101e63'],['0f1149','693494','d980d8','170e47'],['297ffc','99e8ff','fff4b4','f89946']],6):
  random.seed(idx)
- im=grad(960,2048,p);draw=ImageDraw.Draw(im)
+ art.im=grad(960,2048,p);art.draw=ImageDraw.Draw(art.im)
  if idx==6:
   glow(320,312,410,'ffffff',160);oval(320,312,80,80,'fff9c9')
   for x,y,w in [(133,555,195),(362,645,180),(20,689,162)]:
@@ -16,7 +17,7 @@ for idx,p in enumerate([['462576','ff9b55','ffe89f','be5728'],['0c2b64','048aaf'
   for x in range(-120,500,92):poly([(x,0),(x+27,0),(x+181,490),(x+95,460)],'156ea0')
   for j in range(54):
    x,y=R(0,480),R(25,948);w=R(3,16)
-   draw.ellipse(((x-w)*2,(y-w)*2,(x+w)*2,(y+w)*2),outline='#6fe8ff',width=2);oval(x-2,y-2,2,2,'a7ffff')
+   art.draw.ellipse(((x-w)*2,(y-w)*2,(x+w)*2,(y+w)*2),outline='#6fe8ff',width=2);oval(x-2,y-2,2,2,'a7ffff')
   for j in range(60):
    x,y=R(0,480),R(760,1050)
    for i in range(7):oval(x+13*cos(j+i/7),y-i*13,9,18,mix('4624ab','d377bf',j/65))
@@ -36,7 +37,7 @@ for idx,p in enumerate([['462576','ff9b55','ffe89f','be5728'],['0c2b64','048aaf'
    for j in range(4):box(x-26+j*14,y,9,620,'fff4c8')
    for j in range(3):box(x-42+j*5,y+j*13,84-10*j,13,['ffbf32','fff8ce','f29523'][j])
   for i in range(8):cloud(R(0,480),R(850,1024),R(199,399),'fff2c7')
- im.resize((480,1024),Image.Resampling.LANCZOS).save('assets/sky%d.jpg'%idx,quality=91)
+ art.im.resize((480,1024),Image.Resampling.LANCZOS).save('assets/sky%d.jpg'%idx,quality=91)
 # Eleven original looped arrangements with a bass line, mallets and percussion.
 for j in range(11):
  rate=22050;beat=int(rate*60/[107,94,104,126,137,86,112,89,98,116,160][j]);track=np.zeros(32*beat)

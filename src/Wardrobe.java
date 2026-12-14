@@ -57,5 +57,6 @@ final class Wardrobe {
   else if(u<.23f){cat=(cat+d+9)%9;index=cat==8?1:inventory?g.save[EQUIP+cat]:1;}
   else if(u<.69f)step(g,d);
   else if(u>.73f&&u<.87f)buy(g);
+  if(inventory&&!owned(g))step(g,1);
  }
 }

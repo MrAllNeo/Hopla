@@ -1,0 +1,5 @@
+100 climbs | floors=17560 peak=179 maxVertices=6546
+menu, pause, jump, timeout, fall, retry, 100000 platform pairs OK
+96 floors cleared on 80/80 runs | 15360 stress frames | peak 6852/12000 vertices
+eco=false logic+mesh us p50=22.10 p95=51.77 p99=125.70 triangles avg=1921 peak=2030
+eco=true logic+mesh us p50=21.43 p95=38.76 p99=87.19 triangles avg=1808 peak=1886

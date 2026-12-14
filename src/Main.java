@@ -1,4 +1,4 @@
-package tr.hopla.sky;
+package tr.hopla.summit;
 import android.app.*;
 import android.content.*;
 import android.graphics.*;
@@ -47,7 +47,7 @@ public class Main extends Activity {
   final Runnable resize=()->resizeSurface(getWidth(),getHeight());
   Screen(Context ctx){
    super(ctx);prefs=ctx.getSharedPreferences("hopla",0);
-   g.hero=prefs.getInt("who",0);g.best=prefs.getInt("record",0);g.eco=prefs.getBoolean("low",false);g.mute=prefs.getBoolean("mute",false);
+   g.profile.load(prefs.getString("profile",null));g.hero=prefs.getInt("who",0);g.best=prefs.getInt("record",0);g.eco=prefs.getBoolean("low",false);g.mute=prefs.getBoolean("mute",false);
    ActivityManager am=(ActivityManager)ctx.getSystemService(ACTIVITY_SERVICE);
    low=am.isLowRamDevice()||am.getMemoryClass()<=128;g.light=low;small=low||g.eco;
    audio=new SoundPool.Builder().setMaxStreams(5).setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).build()).build();
@@ -136,7 +136,7 @@ public class Main extends Activity {
    while(debt>=Game.STEP){g.tick();debt-=Game.STEP;}
    if(g.sfx>=0){if(!g.mute)audio.play(sounds[g.sfx],.65f,.65f,1,0,g.sfx==2?1+min(g.combo,12)*.04f:1);g.sfx=-1;}
    if(g.dirty){
-    prefs.edit().putInt("record",g.best).putInt("who",g.hero).putBoolean("low",g.eco).putBoolean("mute",g.mute).apply();g.dirty=false;
+    prefs.edit().putString("profile",g.profile.encode()).putInt("record",g.best).putInt("who",g.hero).putBoolean("low",g.eco).putBoolean("mute",g.mute).apply();g.dirty=false;
    }
    if(small!=(g.eco||g.light)){small=g.eco||g.light;post(resize);}
    mode=g.state;scene.build(g);

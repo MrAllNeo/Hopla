@@ -1,6 +1,6 @@
-package tr.hopla.sky;
+package tr.hopla.summit;
 import static java.lang.Math.*;
-import static tr.hopla.sky.Game.*;
+import static tr.hopla.summit.Game.*;
 final class Scene extends Mesh {
  static final int[][] names={H0,H1,H2,H3,H4,H5,H6,H7,H8,H9},effects={E0,E1,E2,E3,E4,E5,E6,E7,E8,E9},
  zones={T0,T1,T2,T3,T4,T5},symbols={FLAME,HEART,SNOW,BOLT,LEAF,PAW,SPARK,MOON,FLOWER,BUBBLE},
@@ -17,10 +17,15 @@ final class Scene extends Mesh {
  void action(float y,int[] text){
   img(ACTION,200,y,256);icon(GO,132,y-3,29,NAVY,1);label(text,217,y-4,34,NAVY);
  }
+ void wallet(Game g,float y){
+  img(BADGE,71,y,124,40,WHITE,1);icon(DOT,30,y,21,0xff9d16,1);icon(DOT,30,y-1,16,GOLD,1);
+  icon(SPARK,30,y-1,11,WHITE,1);digits(g.save[0],82,y,17,GOLD);
+  img(BADGE,181,y,86,40,WHITE,1);icon(SNOW,156,y,21,0x65ffff,1);digits(g.save[1],193,y,16,0x65ffff);
+ }
  void home(Game g){
   float h=g.h,y=g.top();
-  img(BADGE,82,y,135,44,WHITE,1);icon(CUP,39,y,29,WHITE,1);
-  label(BEST,96,y-8,12,0xffe15e);digits(g.best,96,y+8,18,WHITE);
+  wallet(g,y);
+  icon(CUP,254,y-6,24,WHITE,1);digits(g.best,254,y+12,14,WHITE);
   img(NAV,309,y,45);label(g.eco?LOW:AUTO,309,y-1,14,WHITE);
   img(NAV,365,y,45);icon(g.mute?MUTE:SOUND,365,y-1,25,WHITE,1);
   float logo=.194f*h+g.cut*.5f+2*(float)sin(g.t*2.7);
@@ -43,6 +48,9 @@ final class Scene extends Mesh {
   img(TRACK,223,y+10,128,5,0x645b99,1);
   float progress=128*((g.high%ZONE)+1f)/ZONE;img(TRACK,159+progress/2,y+10,progress,5,TOP[sky],1);
   img(NAV,364,y,47);icon(STOP,364,y-1,23,WHITE,1);
+  img(BADGE,306,y+46,156,31,WHITE,.91f);
+  icon(DOT,248,y+46,15,GOLD,1);digits(g.gold,282,y+46,15,GOLD);
+  icon(SNOW,322,y+46,19,0x71ffff,1);digits(g.gems,354,y+46,15,WHITE);
   if(g.combo>0){
    img(BADGE,65,y+48,107,32,WHITE,.94f);label(STREAK,37,y+48,15,WHITE);
    label(N10,65,y+48,14,GOLD);digits(g.combo,89,y+48,18,GOLD);
@@ -64,6 +72,7 @@ final class Scene extends Mesh {
   label(pause?Art.PAUSE:g.high>g.previous?NEWBEST:OVER,200,mid-124,41,GOLD);
   label(FLOOR,131,mid-65,19,0x8bfafa);label(MAX,269,mid-65,19,0x8bfafa);
   digits(g.high,131,mid-26,38,WHITE);digits(g.longest,269,mid-26,38,WHITE);
+  word("+"+g.gold+" altın    +"+g.gems+" elmas",200,mid+7,15,287,GOLD);
   action(mid+59,pause?RESUME:RETRY);label(MENU,200,mid+131,23,WHITE);
  }
  void build(Game g){
@@ -78,6 +87,7 @@ final class Scene extends Mesh {
    for(int k=first;k<g.next;k++){
     float yy=base+(g.cam-k*GAP);if(yy< -48)break;
     float delta=g.y-k*GAP;
+    if(g.pickup[k&63]!=0)treasure(g.px[k&63],yy-23+2*(float)sin(k+g.t*4),g.pickup[k&63]==2,.92f*(float)sin(k+g.t*3));
     deck(g.px[k&63],yy,g.pw[k&63],k/ZONE%6,k!=0&&k%ZONE==0,false,delta>=0&&delta<220?g.x-g.px[k&63]:999,delta);
    }
   }

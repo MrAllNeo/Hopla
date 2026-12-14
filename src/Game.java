@@ -1,6 +1,29 @@
-package tr.hopla.sky;
+package tr.hopla.summit;
 import static java.lang.Math.*;
 class Game {
+ final Profile profile=new Profile();
+ final int[] save=profile.v;
+ final int[] pickup=new int[64];
+ int gold,gems,loot,mapSeed;
+ boolean recordPaid;
+ void earn(int amount,int jewels){
+  profile.add(amount,jewels);gold+=amount;gems+=jewels;dirty=true;
+ }
+ void collect(int floor){
+  int i=floor&63;
+  if(floor<1||floor>=next||pickup[i]==0||abs(px[i]-x)>22||abs(y-floor*GAP)>29)return;
+  boolean jewel=pickup[i]==2;
+  pickup[i]=0;loot++;save[Profile.LOOT]++;earn(jewel?0:4,jewel?1:0);sfx=5;
+  for(int j=0;j<4;j++)puff(x,y+15,0,60*j-90,115,.28f);
+ }
+ void advance(int k,int delta){
+  int amount=delta+Profile.bonus(combo)+(k/100-high/100)*200;
+  if(k>save[Profile.TOP]&&!recordPaid){amount+=100;recordPaid=true;}
+  save[Profile.TOP]=max(save[Profile.TOP],k);save[Profile.TOTAL]+=delta;
+  save[Profile.STREAK]=max(save[Profile.STREAK],combo);
+  earn(amount,0);
+ }
+
  static final int HOME=0,PLAY=1,END=2,PAUSE=3,GAP=88,ZONE=16,POOL=48;
  static final float STEP=1f/120;
  static final int[] MAIN={0xff791e,0xff83b2,0x6ddcff,0xffcd18,0xf4f2fb,0xb878ff,0x4682ff,0x444889,0x7ae157,0xff5644};
@@ -27,11 +50,14 @@ class Game {
     c=clamp(prev+d*(74+rnd(83)),6+w/2,394-w/2);
    }
    px[i]=c;pw[i]=w;
+   int hash=((k*1103515245+mapSeed)>>>9)%101;
+   pickup[i]=k==0?0:hash<4?2:hash<48?1:0;
   }
  }
  void clear(){dir=0;held=false;buffer=0;}
  void start(){
   clear();attempt++;seed=628417+7919*attempt;
+  mapSeed=seed;gold=gems=loot=0;recordPaid=false;
   for(int i=0;i<POOL;i++)life[i]=0;
   high=level=combo=longest=next=0;x=200;face=1;
   age=y=vx=vy=cam=wait=boost=trail=pose=banner=coyote=tilt=0;
@@ -82,12 +108,13 @@ class Game {
      int delta=k-high;combo=delta>0?combo+1:0;longest=max(longest,combo);level=k;sfx=1;
      if(delta>0){
       if(k/ZONE!=high/ZONE){banner=1.45f;sfx=4;}else if(combo>=3)sfx=2;
-      high=k;if(high>best){best=high;dirty=true;}
+      advance(k,delta);high=k;if(high>best){best=high;dirty=true;}
      }
      burst(combo>=3);
     }
    }
   }
+  collect(Math.round(y/GAP));
   if(combo>=3&&!grounded){
    trail-=d;if(trail<=0){puff(x-face*9,y+20,2,rnd(50)-25,rnd(45)-20,.36f);trail=(eco||light)?.055f:.026f;}
   }

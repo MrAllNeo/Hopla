@@ -3,3 +3,7 @@
 ## Başlangıç
 
 Hopla! 1.0 kaynakları geri alındı. Mevcut tırmanış ve çizim testleri çalıştırıldı.
+
+## 01 • Ekonomi ve kalıcı kayıt
+
+Kat, seri, rekor ve 100 kat bonusları eklendi. Dönen altınlar ve elmaslar tek kez toplanır. Cüzdan, fizik, tekrar toplama ve kayıt dönüşü testleri geçti.

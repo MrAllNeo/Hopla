@@ -1,9 +1,9 @@
-package tr.hopla.sky;
-import static tr.hopla.sky.Game.*;
+package tr.hopla.summit;
+import static tr.hopla.summit.Game.*;
 import static java.lang.Math.*;
 class Mesh extends Art {
  // Position, packed ABGR, UV. Reuse one array for the entire scene.
- final float[] data=new float[6*12000];
+ final float[] data=new float[6*16000];
  int n,solid,overlay;
  static final int WHITE=0xffffff,NAVY=0x141543;
  static float col(int c,int alpha){return Float.intBitsToFloat((alpha<<24)|((c&255)<<16)|(c&65280)|(c>>16));}
@@ -28,6 +28,28 @@ class Mesh extends Art {
  void label(int[] m,float x,float y,float h,int c){img(m,x,y,h*m[2]/m[3],h,c,1);}
  final float[] X=new float[32],Y=new float[32],Z=new float[32];
  float ox,oy,scale,cy,sy,cr,sr,stretch;
+ void word(String text,float x,float y,float size,float width,int color){
+  int len=0;
+  for(int i=0;i<text.length();i++){int j=alphabet.indexOf(text.charAt(i));len+=j<0?9:advances[j];}
+  float scale=Math.min(size/32,width/Math.max(1,len));x-=scale*len/2;
+  for(int i=0;i<text.length();i++){
+   int j=alphabet.indexOf(text.charAt(i));
+   if(j>=0)img(glyphs[j],x+19*scale,y+scale,42*scale,47*scale,color,1);
+   x+=scale*(j<0?9:advances[j]);
+  }
+ }
+ void treasure(float x,float y,boolean jewel,float time){
+  int c=jewel?0x26e5ff:0xffc124;
+  space(x,y,1,time,0,1);
+  if(jewel){
+   box(0,0,0,14,14,9,1,0x1161ce,.785f);
+   box(0,0,4,12,12,3,1,c,.785f);
+   box(-2,2,6,5,5,1,1,WHITE,.785f);
+  }else{
+   box(0,0,0,20,20,5,6,0xc56715);
+   box(0,0,3,18,18,3,6,c);box(0,0,5,9,9,2,2,0xfff6a9,.785f);
+  }
+ }
  void space(float x,float y,float size,float yaw,float roll,float squash){
   ox=x;oy=y;scale=size;cy=(float)cos(yaw);sy=(float)sin(yaw);cr=(float)cos(roll);sr=(float)sin(roll);stretch=squash;
  }

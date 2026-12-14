@@ -125,7 +125,7 @@ pill('NAV',134,134,67,'50469a','272668','191149','ffffff',5,9)
 pill('BADGE',300,78,39,'302966','1a174b','15113f','756bd0',3,3)
 pill('DIR',186,174,62,'45458e','1b1853','090939','98bbff',5,10)
 pill('JUMP',218,200,73,'fff68c','ffb220','e46726','fff9d3',5,12)
-pill('CARD',690,754,75,'42398b','181647','110d39','968ae4',6,9)
+pill('CARD',430,470,47,'42398b','181647','110d39','968ae4',6,9)
 pill('TRACK',300,18,9,'ffffff','ffffff','ffffff','ffffff',1,0)
 pill('DOT',64,64,32,'ffffff','ffffff','ffffff','ffffff',1,0)
 for name in 'RIGHT UP CUP SOUND MUTE STOP GO SPARK HEART BOLT LEAF PAW MOON FLOWER BUBBLE FLAME SNOW GLOW'.split():
@@ -169,7 +169,13 @@ for name in 'RIGHT UP CUP SOUND MUTE STOP GO SPARK HEART BOLT LEAF PAW MOON FLOW
  if name=='GLOW':
   for i in range(63,0,-1):draw.ellipse((64-i,64-i,64+i,64+i),fill=(255,255,255,int(255*(1-i/63)**2)))
  put(name,im.resize((96,96),Image.Resampling.LANCZOS))
-f=open('src/Art.java','w');print('package tr.hopla.sky;\nclass Art {',file=f)
+letters="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789ğĞöÖüÜıİşŞçÇ.,!?%+-:()/•'×"
+fnt=font(32)
+adv=[]
+for i,j in enumerate(letters):
+ glyph=Image.new('RGBA',(42,47));ImageDraw.Draw(glyph).text((2,34),j,font=fnt,fill='white',anchor='ls')
+ adv.append(round(fnt.getlength(j)));put("GL"+str(i),glyph)
+f=open('src/Art.java' ,'w');print('package tr.hopla.summit;\nclass Art {',file=f)
 spaces=[(0,0,atlas.width,atlas.height)]
 for name,im in sorted(items.items(),key=lambda e:-e[1].width*e[1].height):
  w,h=im.width+4,im.height+4
@@ -178,6 +184,9 @@ for name,im in sorted(items.items(),key=lambda e:-e[1].width*e[1].height):
  if a-w>b-h:spaces.extend([(x+w,y,a-w,b),(x,y+h,w,b-h)])
  else:spaces.extend([(x+w,y,a-w,h),(x,y+h,a,b-h)])
  atlas.paste(im,(x+2,y+2));print('static final int[] '+name+'={%d,%d,%d,%d};'%(x+2,y+2,w-4,h-4),file=f)
+print('static final String alphabet="'+letters+'";',file=f)
+print('static final int[] advances={'+','.join(map(str,adv))+'};',file=f)
+print('static final int[][] glyphs={'+','.join('GL'+str(i) for i in range(len(letters)))+'};',file=f)
 print('}',file=f);f.close();atlas.save('assets/ui.png')
 for i,(notes,duration) in enumerate([([330,660],.12),([220,160],.08),([550,830,1100],.25),([590,440,295,148],.48),([784,988,1175,1568],.46),([620,860],.1)]):
  rate=22050;t=np.arange(int(rate*duration))/rate;f=np.interp(t,np.linspace(0,duration,len(notes)),notes) if i in (0,1,3) else np.array(notes)[np.floor(t*len(notes)/duration).astype(int)]

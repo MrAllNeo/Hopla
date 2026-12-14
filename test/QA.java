@@ -12,7 +12,7 @@ class QA {
   for(int hero=0;hero<15;hero++)for(int map=0;map<10;map++){
    g=new Game();g.h=1020;g.hero=hero;g.save[9]=1;g.save[10]=map;
    g.start();g.high=100;g.cam=8750;g.y=8800;g.platforms();g.guard.cross(g);g.guard.cycle=1;
-   g.route.lava=g.cam-30;g.combo=100;g.flash=1;g.banner=1;g.flip=true;
+   g.route.lava=g.cam-30;g.combo=100;g.flash=1;g.banner=1;g.flip=true;g.grounded=false;g.airPhase=.42f;
    java.util.Arrays.fill(g.pickup,1);
    for(int i=0;i<Game.POOL;i++)g.puff(g.x,g.y,1,40,120,.5f);
    for(int item=0;item<20;item++){

@@ -210,8 +210,9 @@ final class Scene extends Mesh {
    float x=(j*163+22)%400,y=(j*127+g.cam*.29f+g.t*13)%h;
    if(!menu||abs(x-200)>83)icon(sky==1?FLOWER:sky==7?BUBBLE:sky==2?SNOW:SPARK,x,y,6+j%7,sky==1?0xffbadc:WHITE,.44f+.34f*(float)sin(g.t*3+j));
   }
+  trick.draw(this,g);
   if(menu){
-   for(int j=0;j<8;j++){
+   for(int j=0;j<(trick.preview&&trick.item>0?0:8);j++){
     float a=g.t*1.35f+j*.7854f,x=200+100*(float)cos(a),y=deckY-67+85*(float)sin(a);
     if(abs(x-200)<72&&y<deckY-10)continue;
     int choice=g.state==Game.SHOP&&(g.shop.cat>=3&&g.shop.cat<=5)?g.shop.index:g.gear(4);

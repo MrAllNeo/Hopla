@@ -8,3 +8,4 @@ java -cp build/test tr.hopla.summit.Features
 python3 server/test_scores.py
 java -cp build/test tr.hopla.summit.QA
 java -cp build/test tr.hopla.summit.Rotation
+java -cp build/test tr.hopla.summit.TrickTest

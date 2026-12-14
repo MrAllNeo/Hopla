@@ -47,3 +47,7 @@ Modüller ayrı Git kayıtlarında saklandı. Paketleme sırasında erişilebili
 ## 10 • Dönen modellerin arka yüzleri
 
 14 Aralık 2026. İlk sürümden 2.0.0 paketine kadar olan modüller ayrı kayıtlarla MrAllNeo/Hopla deposuna aktarıldı. Vida ve salto sırasında arka tarafta görünen boşluklar yeniden üretildi. Kamera yönüne göre görünür yüz seçiliyor ve ince parçalarda köşe kesimi sınırlandırılıyor. 7.200 açı birleşiminde dış yüzey testi geçti.
+
+## 11 • Akrobasi izleri ve 2.0.1 güncellemesi
+
+Takla, Vida, Çift takla ve Salto hareketlerine renkli izler eklendi. Mağaza ve oyun aynı çizim kodunu kullanıyor. Zıplama yönü kalkışta sabitleniyor. 15 karakter, 15 mağaza eşyası ve 4 özel hareket, OTO ve EKO ile 570 zıplama testini geçti. Yoğun sahnenin zirvesi 14.364 / 16.000 köşe oldu. Paket adı ve imza korundu.

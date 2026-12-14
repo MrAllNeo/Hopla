@@ -1,8 +1,10 @@
-100 climbs | floors=17561 peak=180 maxVertices=10758
+100 climbs | floors=17561 peak=180 maxVertices=10764
 menu, pause, jump, timeout, fall, retry, 100000 platform pairs OK
-96 floors cleared on 80/80 runs | 15360 stress frames | peak 10758/16000 vertices
-eco=false logic+mesh us p50=38.93 p95=62.36 p99=102.36 triangles avg=2937 peak=3376
-eco=true logic+mesh us p50=36.66 p95=62.58 p99=118.89 triangles avg=2801 peak=3248
+96 floors cleared on 80/80 runs | 15360 stress frames | peak 10764/16000 vertices
+eco=false logic+mesh us p50=40.39 p95=65.93 p99=124.15 triangles avg=2939 peak=3378
+eco=true logic+mesh us p50=37.34 p95=62.12 p99=127.83 triangles avg=2803 peak=3250
 Ekonomi ve kayıt tamam
 Skor servisi OK
-15 heroes, 10 towers, 20 styles, guardian + full effects | 6000 scenes | peak 14046/16000 vertices
+15 heroes, 10 towers, 20 styles, guardian + full effects | 6000 scenes | peak 14364/16000 vertices
+7200 head rotations with a solid exterior OK
+570 jumps: 15 heroes x 19 distinct trick effects x 2 quality settings, preview, equip, reload, turn and landing OK, peak 6174

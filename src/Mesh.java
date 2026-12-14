@@ -129,6 +129,7 @@ class Mesh extends Art {
    disc(shadow,.3f,0,size,size*.67f,mix(a,b,.7f));disc(shadow,.5f,0,size*.7f,size*.45f,mix(a,b,.94f));
   }
  }
+ final Trick trick=new Trick();
  void hero(Game g,float x,float y,float size,boolean menu){
   int id=g.showHero(),c=MAIN[id],l=LIGHT[id],a=TRIM[id],dark=0x171942;
   int suit=g.gear(0),hat=g.gear(1),wings=g.gear(2),move=g.gear(7);
@@ -139,9 +140,14 @@ class Mesh extends Art {
   float walk=menu?0:g.grounded?min(1,abs(g.vx)/230)*(float)sin(22*g.age):1;
   float bounce=menu?1.3f*(float)sin(g.t*3.9f):abs(walk)*1.6f;
   float roll=menu?0:g.tilt+g.vx*.00024f;
+  trick.set(g,menu,x,y,size);
   if(move!=0){
-   float rot=menu&&g.state==Game.SHOP&&g.shop.cat==7?g.t*3:g.tilt;
-   switch((move-1)%4){case 0:roll=rot;break;case 1:yaw+=rot;roll=0;break;case 2:roll=2*rot;break;default:roll=-rot;yaw+=rot;}
+   roll=trick.roll;yaw+=trick.yaw;
+   if(menu){size=trick.size;y-=trick.lift;}
+   else if(g.flip&&!g.grounded){
+    float blend=clamp((g.airPhase-1)*2,0,1);
+    yaw=trick.yaw+.38f*(g.launchFace+(g.face-g.launchFace)*blend);
+   }
   }
   space(x,y,size,yaw,roll,menu?1:1-.17f*(float)sin(g.pose*22.44f));
   if(wings>0)for(int s=-1;s<=1;s+=2){

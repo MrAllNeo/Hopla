@@ -1,4 +1,4 @@
-# Hopla! 2.0
+# Hopla! 2.0.1
 
 Dikey ekranda oynanan bir Android tırmanış oyunu. Android 6.0 ve üzeri ile OpenGL ES 2.0 gerekir. Paket adı `tr.hopla.summit`. İlk sürümün yanına kurulur. Eski sürümün kayıtlarını içe aktarmaz. Oyunu kaldırmak yerel ilerlemeyi siler.
 
@@ -16,6 +16,10 @@ Dikey ekranda oynanan bir Android tırmanış oyunu. Android 6.0 ve üzeri ile O
 - Karakterler ayrı deneyim kazanır. Her 240 XP bir seviye getirir. 10 ile 80 arasında her 10 seviyede bir kategoriye özel Usta eşyası açılır. 90. seviyede 30 elmas kazanırsın. 100. seviyede son görünüm kalıcı olur.
 - Seride iz, parıltı, kanat ve özel dönüşüm aşamaları var. Kıvıl 75 seride dokuz kuyruk kazanır. 100 seride özel müzik başlar.
 - Günlük ve haftalık üçer görevi tamamlayıp ilgili sandığı aç. Günlük yenilenme UTC gece yarısında, haftalık yenilenme pazartesi günü aynı saatte gerçekleşir. Tur sırasında gün değişirse yenilenme tur sonuna kalır. Sekiz ayrı unvanın her biri için Hedefler bölümünde ilgili satıra dokun.
+
+## Akrobasi
+
+Stil → Akrobasi bölümünde bir hareketi izle ve seç. Takla, Vida, Çift takla ve Salto hareketlerinin renkli izleri ilk zıplayışta görünür. 15 satın alınabilir ve 4 özel seçeneğin her biri için hem OTO hem EKO testleri var. EKO, izlerin parıltı ve çizgi ayrıntılarını azaltır. Akrobasi zıplama mesafesini değiştirmez. 2.0.1 güncellemesini 2.0.0 üzerine kurabilirsin. İlerlemeyi korumak için önceki sürümü kaldırma.
 
 ## Kuleler ve oyun modları
 
@@ -45,7 +49,7 @@ Ana menüde sağ üstteki OTO düğmesiyle EKO'ya geçebilirsin. EKO parçacık 
 - Görüntü genişliği üst sınırı OTO'da 720, EKO'da 540 pikseldir. Düşük bellek sınıfında düşük çözünürlük ve küçültülmüş arka planlar kullanılır. OTO, 100 oyun karesinin en az 25'i 23 ms'yi aşarsa o oturumda yükü azaltır.
 - Karakter ve platformlar gerçek zamanlı 3D üçgen ağlarıdır. Sabit açılı kamera, derinlik tamponu, yüz başına gölgelendirme, platform altında koyu kontur ve ayak gölgesi kullanılır. Uzak manzara ve arayüz iki boyutludur.
 - Kare başına dört çizim çağrısı yapılır. Tek arayüz dokusu, 64 platformluk döngüsel bellek, 48 parçacık ve sabit boyutlu köşe tamponları kullanılır. Temalar başlangıçta yüklenir.
-- 100 otomatik tırmanışta 17.561 kat geçildi. 100.000 ardışık platform çifti doğrulandı. 10 başlangıç karakteri ve 8 ekran yüksekliğiyle 80 koşunun tümünde 96. kata ulaşıldı. 15.360 genel stres karesine ek olarak 15 karakter, 10 kule ve 20 stilin her birinde muhafız ve dolu parçacık havuzuyla 6.000 sahne denendi. En yüksek değer 16.000 köşenin 14.046'sı oldu.
+- 100 otomatik tırmanışta 17.561 kat geçildi. 100.000 ardışık platform çifti doğrulandı. 10 başlangıç karakteri ve 8 ekran yüksekliğiyle 80 koşunun tümünde 96. kata ulaşıldı. 15.360 genel stres karesine ek olarak 15 karakter, 10 kule ve 20 stilin her birinde muhafız ve dolu parçacık havuzuyla 6.000 sahne denendi. En yüksek değer 16.000 köşenin 14.364'sı oldu.
 - Ham sonuçlar `test/Sonuc.txt` içinde. Süreler mikrosaniye cinsinden masaüstü JVM üzerinde fizik ve köşe üretimini kapsar. Android sürücüsü, GPU, görüntüleme, dokunma gecikmesi ve ısınma bu ölçümün dışında kalır. Fiziksel giriş seviyesi telefonda sürekli 60 FPS doğrulanmadı.
 
 ## Yeniden derleme
@@ -61,4 +65,4 @@ bash build.sh
 unset HOPLA_KEY
 ```
 
-Çıktı `build/Hopla-2.0.apk`. Hazır dokular ve sesler pakete dahildir. Bunları tekrar üretmek istersen Python, NumPy, Pillow ve FFmpeg ile `python3 worlds.py` çalıştır. HOPLA_FONTS dizini altında poppins/Poppins_700Bold.ttf ve poppins/Poppins_700Bold_Italic.ttf dosyaları bulunmalıdır. Yazı tipleri arayüz dokusuna işlenmiştir. Font dosyaları depoda yoktur.
+Çıktı `build/Hopla-2.0.1.apk`. Hazır dokular ve sesler pakete dahildir. Bunları tekrar üretmek istersen Python, NumPy, Pillow ve FFmpeg ile `python3 worlds.py` çalıştır. HOPLA_FONTS dizini altında poppins/Poppins_700Bold.ttf ve poppins/Poppins_700Bold_Italic.ttf dosyaları bulunmalıdır. Yazı tipleri arayüz dokusuna işlenmiştir. Font dosyaları depoda yoktur.

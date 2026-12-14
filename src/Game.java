@@ -67,6 +67,8 @@ class Game {
  float top(){return 36+cut;}
  float base(){return h-174-foot;}
  int zone(){return route.sky(high);}
+ int launchFace=1;
+ float launchSpeed,airPhase;
  int layout;
  int tile(int n){layout=layout*1664525+1013904223;return (layout>>>1)%n;}
  int rnd(int n){seed=seed*1664525+1013904223;return (seed>>>1)%n;}
@@ -93,6 +95,7 @@ class Game {
   for(int i=0;i<POOL;i++)life[i]=0;
   high=level=combo=longest=next=0;x=200;face=1;
   age=y=vx=vy=cam=wait=boost=trail=pose=banner=coyote=tilt=0;
+  airPhase=launchSpeed=0;launchFace=1;
   previous=best;grounded=true;started=flip=false;state=PLAY;platforms();sfx=5;
  }
  void pause(){if(state==PLAY){state=PAUSE;clear();}}
@@ -143,18 +146,21 @@ class Game {
   if((held||buffer>0)&&coyote>0){
    float k=min(1,abs(vx)/305);boost=120+143*k*k+min(48,combo*8);
    if(route.map==9&&level%ZONE==0)boost+=70;
-   vy=(float)sqrt(2*route.gravity()*boost);flip=boost>=186||combo>=30||gear(7)>0;coyote=buffer=0;grounded=false;started=true;wait=0;sfx=0;burst(false);if(gear(3)>0)for(int j=0;j<6;j++)puff(x,y,3,j*48-120,150,.35f);
+   vy=(float)sqrt(2*route.gravity()*boost);launchSpeed=vy;launchFace=face;airPhase=0;flip=boost>=186||combo>=30||gear(7)>0;coyote=buffer=0;grounded=false;started=true;wait=0;sfx=0;burst(false);if(gear(3)>0)for(int j=0;j<6;j++)puff(x,y,3,j*48-120,150,.35f);
   }
   buffer-=d;x+=vx*d;
   if(x<17||x>383){x=clamp(x,17,383);vx=-vx*.90f;face=vx>0?1:-1;}
   if(grounded&&abs(x-px[level&63])>pw[level&63]*.5f+8){grounded=false;vy=0;}
   if(!grounded){
    float old=y;vy-=route.gravity()*d;y+=vy*d;
-   if(flip)tilt=clamp(1-vy/(float)sqrt(2*route.gravity()*boost),0,1)*6.2831853f*face;
+   if(flip){
+    airPhase=1-vy/launchSpeed;
+    tilt=clamp(airPhase,0,1)*Trick.TAU*launchFace;
+   }
    if(vy<=0){
     int k=(int)floor(old/GAP);
     if(k>=0&&y<=k*GAP&&k<next&&abs(x-px[k&63])<=pw[k&63]*.5f+8){
-     grounded=true;tilt=0;pose=.14f;y=k*GAP;vy=0;wait=0;
+     grounded=true;tilt=0;flip=false;pose=.14f;y=k*GAP;vy=0;wait=0;
      int delta=k-high;if(route.mode==3&&delta<=0){finish("Seri bozuldu");return;}combo=delta>0?combo+1:0;longest=max(longest,combo);level=k;sfx=1;
      if(delta>0){
       if(k/ZONE!=high/ZONE){banner=1.45f;sfx=4;}else if(combo>=3)sfx=2;

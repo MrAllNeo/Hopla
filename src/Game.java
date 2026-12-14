@@ -8,6 +8,10 @@ class Game {
  boolean form(){return (state==PLAY&&combo>=75)||levelOf(showHero())>=100;}
  int effect(){return state==PLAY?combo:0;}
  final Guardian guard=new Guardian();
+ boolean web,busy;
+ int net;
+ String[] board;
+ String info="Sunucu seçilmedi";
  final Goals goals=new Goals();
  final Route route=new Route();
  String reason="";
@@ -99,7 +103,11 @@ class Game {
    if(u>.897f){navigate(min(4,(int)(a/80)));return;}
    if(state==SHOP){shop.click(this,a,u);return;}
    if(state==TASKS)goals.click(this,a,u);
-   if(state==SCORES&&u<.23f)route.view=(route.view+(a<200?9:1))%10;
+   if(state==SCORES){
+    if(u<.155f)web=a>200;
+    else if(web&&u>.707f&&u<.851f&&!busy)net=a<133?3:a<267?1:2;
+    else if(!web&&u<.3f)route.view=(route.view+(a<200?9:1))%10;
+   }
    if(state==TRAVEL)route.choose(this,a,u);
    if(state>=TRAVEL)return;
   }

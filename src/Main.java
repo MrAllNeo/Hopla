@@ -28,8 +28,65 @@ public class Main extends Activity {
   screen.audible=false;screen.changeTrack(-1);screen.running=false;Choreographer.getInstance().removeFrameCallback(screen);
   screen.suspendGame();screen.onPause();super.onPause();
  }
- protected void onDestroy(){screen.audio.release();super.onDestroy();}
+ protected void onDestroy(){screen.io.shutdownNow();screen.audio.release();super.onDestroy();}
  static final class Screen extends GLSurfaceView implements GLSurfaceView.Renderer,Choreographer.FrameCallback {
+  // Network is opt-in. A random key is scoped to each manually selected host.
+  final java.util.concurrent.ExecutorService io=java.util.concurrent.Executors.newSingleThreadExecutor();
+  void setup(){
+   if(((Activity)getContext()).isFinishing())return;
+   android.widget.EditText field=new android.widget.EditText(getContext());
+   field.setSingleLine(true);field.setHint("https://...");field.setText(prefs.getString("origin",""));
+   new AlertDialog.Builder(getContext()).setTitle("Dünya sıralaması")
+    .setMessage("Bir Hopla sunucusunun HTTPS adresini yaz. Listeyi okumak skor göndermez. Gönder düğmesi klasik rekorunu ve rastgele oyuncu anahtarını sunucuya iletir. Otomatik takma adın listede görünür.")
+    .setView(field).setPositiveButton("Bağlan",(dialog,which)->{
+      String raw=field.getText().toString().trim();
+      try{
+       java.net.URI u=new java.net.URI(raw);
+       if(!"https".equals(u.getScheme())||u.getHost()==null||u.getUserInfo()!=null||u.getFragment()!=null||u.getQuery()!=null||u.getPath().length()>1)throw new Exception();
+       prefs.edit().putString("origin","https://"+u.getRawAuthority()).apply();queueEvent(()->g.net=1);
+      }catch(Exception e){android.widget.Toast.makeText(getContext(),"Geçerli bir HTTPS adresi gir",1).show();}
+     }).setNegativeButton("Vazgeç",null).setNeutralButton("Bağlantıyı sil",(d,w)->{
+      prefs.edit().remove("origin").apply();queueEvent(()->{g.board=null;g.info="Sunucu seçilmedi";});
+     }).show();
+  }
+  void network(int op){
+   String origin=prefs.getString("origin","");
+   if(origin.isEmpty()||op==3){post(this::setup);return;}
+   int points=g.save[260];
+   if(op==2&&points==0){g.info="Önce klasik modda bir rekor kır";return;}
+   g.busy=true;g.info="Bağlanıyor...";
+   io.execute(()->{
+    java.net.HttpURLConnection con=null;
+    try{
+     con=(java.net.HttpURLConnection)new java.net.URL(origin+"/v1/classic").openConnection();
+     con.setConnectTimeout(5000);con.setReadTimeout(5000);con.setInstanceFollowRedirects(false);
+     if(op==2){
+      String key=prefs.getString("key:"+origin,null);
+      if(key==null){key=java.util.UUID.randomUUID().toString().replace("-","");prefs.edit().putString("key:"+origin,key).apply();}
+      byte[] bytes=new org.json.JSONObject().put("key",key).put("score",points).toString().getBytes("UTF-8");
+      con.setDoOutput(true);con.setFixedLengthStreamingMode(bytes.length);con.setRequestProperty("Content-Type","application/json");
+      try(OutputStream out=con.getOutputStream()){out.write(bytes);}
+     }
+     if(con.getResponseCode()!=200)throw new IOException();
+     ByteArrayOutputStream out=new ByteArrayOutputStream();
+     try(InputStream in=con.getInputStream()){
+      byte[] b=new byte[1024];int n;
+      while((n=in.read(b))!=-1){if(out.size()+n>8192)throw new IOException();out.write(b,0,n);}
+     }
+     org.json.JSONObject response=new org.json.JSONObject(out.toString("UTF-8"));
+     org.json.JSONArray rows=response.getJSONArray("board");
+     String[] names=new String[Math.min(rows.length(),7)];
+     for(int i=0;i<names.length;i++){
+      org.json.JSONArray row=rows.getJSONArray(i);
+      String name=row.getString(0);if(!name.matches("Hop-[A-F0-9]{8}"))throw new IOException();
+      names[i]=(i+1)+".   "+name+"     "+row.getInt(1)+" kat";
+     }
+     String me=response.optString("me","");
+     queueEvent(()->{g.busy=false;g.board=names;g.info=me.matches("Hop-[A-F0-9]{8}")?"Sen • "+me:names.length>0?"Klasik • Gök Adalar":"Henüz skor yok";});
+    }catch(Exception e){queueEvent(()->{g.busy=false;g.info="Sunucuya ulaşılamadı";});}
+    finally{if(con!=null)con.disconnect();}
+   });
+  }
   int musicIndex=-1;
   volatile boolean audible;
   MediaPlayer player;
@@ -149,6 +206,7 @@ public class Main extends Activity {
     prefs.edit().putString("profile",g.profile.encode()).putInt("record",g.best).putInt("who",g.hero).putBoolean("low",g.eco).putBoolean("mute",g.mute).apply();g.dirty=false;
    }
    if(small!=(g.eco||g.light)){small=g.eco||g.light;post(resize);}
+   if(g.net!=0){int op=g.net;g.net=0;network(op);}
    int track=g.mute||g.state!=Game.PLAY?-1:g.combo>=100?10:g.route.map;
    if(track!=musicIndex){musicIndex=track;post(()->changeTrack(track));}
    mode=g.state;scene.build(g);

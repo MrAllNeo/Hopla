@@ -27,3 +27,7 @@ Her 100 katta üç canla 12 katlık kaçış. Sekiz muhafız, dört farklı tehl
 ## 06 • Görevler, sandıklar, başarımlar ve rekorlar
 
 Günlük ve haftalık üçer hedef, iki sandık, sekiz unvan ve özel ödüller. Tur sonunda yaklaşan ödül gösterilir. Tekrar ödül, tarihin yenilenmesi ve unvan testleri geçti.
+
+## 07 • Skor istemcisi ve çevrim içi sıralama servisi
+
+Klasik Gök Adalar rekoru yalnızca Gönder ile paylaşılır. HTTPS sunucusu ayarlanabilir. Sunucu yerelde sıralama, düşük skor ve hatalı giriş testlerini geçti. Genel sunucu henüz yayımlanmadı.

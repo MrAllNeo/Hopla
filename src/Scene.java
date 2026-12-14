@@ -101,10 +101,23 @@ final class Scene extends Mesh {
   }
  }
  void scores(Game g){
-  img(CARD,200,g.pos(.457f),373,g.h*.74f,WHITE,1);
-  word(Route.names[g.route.view],200,g.pos(.153f),24,231,GOLD);arrows(g.pos(.153f),40);
+  button("Cihaz",116,g.pos(.092f),154,39,!g.web);button("Dünya",284,g.pos(.092f),154,39,g.web);
+  img(CARD,200,g.pos(.508f),373,g.h*.65f,WHITE,1);
+  if(g.web){
+   word(g.info,200,g.pos(.225f),17,308,GOLD);
+   if(g.board!=null)for(int i=0;i<g.board.length;i++)word(g.board[i],200,g.pos(.294f+.058f*i),16,312,WHITE);
+   else{
+    word("Klasik • Gök Adalar",200,g.pos(.365f),22,286,WHITE);
+    word("Kendi skor sunucunu bağla.",200,g.pos(.453f),16,281,0x87ffff);
+    word("Gönder ile rekorun ve rastgele",200,g.pos(.54f),14,292,WHITE);
+    word("oyuncu kimliğin paylaşılır.",200,g.pos(.586f),14,295,WHITE);
+   }
+   button("Sunucu",84,g.pos(.77f),106,41,false);button("Yenile",200,g.pos(.77f),106,41,false);button("Gönder",316,g.pos(.77f),106,41,true);
+   return;
+  }
+  word(Route.names[g.route.view],200,g.pos(.222f),24,231,GOLD);arrows(g.pos(.222f),40);
   for(int j=0;j<7;j++){
-   float y=g.pos(.256f+j*.076f);
+   float y=g.pos(.312f+j*.066f);
    icon(j==1?BOLT:j==4?SPARK:CUP,57,y,22,WHITE,1);
    word(Route.modes[j],165,y,16,172,WHITE);
    digits(g.save[260+10*j+(j==6?0:g.route.view)],307,y,18,GOLD);

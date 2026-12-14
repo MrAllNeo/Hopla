@@ -7,3 +7,4 @@ java -Xmx128m -XX:ActiveProcessorCount=2 -cp build/test tr.hopla.summit.Sim
 java -cp build/test tr.hopla.summit.Features
 python3 server/test_scores.py
 java -cp build/test tr.hopla.summit.QA
+java -cp build/test tr.hopla.summit.Rotation

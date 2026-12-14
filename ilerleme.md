@@ -43,3 +43,7 @@ Yeni kulelerin manzaraları, lav ve tehlike uyarıları düzeltildi. Kule seçim
 Google Drive kopyasının SHA-256 değeri derlemeyle eşleşti. APK SHA-256 değeri `7524e48bd1fdc275fd04cccf601edc002c1f52bbb70d0c11f5af2e2f5f6dd109`.
 
 Modüller ayrı Git kayıtlarında saklandı. Paketleme sırasında erişilebilir bir Hopla deposu bulunmadığı için GitHub aktarımı bekliyor. Genel skor sunucusu henüz yayında değil.
+
+## 10 • Dönen modellerin arka yüzleri
+
+14 Aralık 2026. İlk sürümden 2.0.0 paketine kadar olan modüller ayrı kayıtlarla MrAllNeo/Hopla deposuna aktarıldı. Vida ve salto sırasında arka tarafta görünen boşluklar yeniden üretildi. Kamera yönüne göre görünür yüz seçiliyor ve ince parçalarda köşe kesimi sınırlandırılıyor. 7.200 açı birleşiminde dış yüzey testi geçti.

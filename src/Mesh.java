@@ -65,16 +65,21 @@ class Mesh extends Art {
  static final float[] L={1.16f,.98f,.76f,.65f,.56f,.68f,.87f,1.14f};
  void box(float x,float y,float z,float width,float height,float depth,float r,int color){box(x,y,z,width,height,depth,r,color,0);}
  void box(float x,float y,float z,float width,float height,float depth,float r,int color,float turn){
+  r=min(r,min(width,height)*.49f);
   float b=min(depth*.32f,r*.58f),ct=turn==0?1:(float)cos(turn),st=turn==0?0:(float)sin(turn);
   for(int layer=0;layer<3;layer++){
-   float bevel=layer==0?b:0,cut=max(.01f,r-bevel*.52f),u=width/2-bevel,v=height/2-bevel;
+   float bevel=layer==0?b:0,cut=min(r-bevel*.52f,min(width,height)*.5f-bevel),u=width/2-bevel,v=height/2-bevel;
    float zz=z+(layer==0?depth/2:layer==1?depth/2-b:-depth/2);
    for(int j=0;j<8;j++){
     float a=(u-((j&2)==0?cut:0))*DX[j],d=(v-((j&2)==0?0:cut))*DY[j];
     point(layer*8+j,x+a*ct-d*st,y+a*st+d*ct,zz);
    }
   }
-  cap(0,color);
+  // Project the front normal onto the camera axis after both rotations.
+  // Only the facing cap is needed. Using the front cap for a rear view
+  // exposes interior pieces and leaves the back of every box open.
+  if(cy-.25f*sy*sr>=0)cap(0,color);
+  else cap(16,shade(color,.87f));
   for(int i=0;i<16;i++){
    int j=(i&8)+((i+1)&7);
    if((X[j]-X[i])*(Y[i+8]-Y[i])-(Y[j]-Y[i])*(X[i+8]-X[i])>=0)continue;

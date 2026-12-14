@@ -11,3 +11,7 @@ Kat, seri, rekor ve 100 kat bonusları eklendi. Dönen altınlar ve elmaslar tek
 ## 02 • Mağaza, envanter ve 3D giydirme
 
 Sekiz kategoride 120 kozmetik, beş yeni karakter ve altı nadirlik sınıfı. Önizleme, sahiplik, bakiye ve tekrar satın alma denetlendi.
+
+## 03 • Seri evrimi ve karakter uzmanlığı
+
+15 ayrı XP kaydı, 100 seviye, her 10 seviyede sınıfa özel eşya ve kalıcı son form var. Seri basamakları 5, 10, 20, 30, 50, 75 ve 100. Kilit, dönüşüm ve XP tavanı test edildi.

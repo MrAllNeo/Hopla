@@ -126,7 +126,9 @@ class Mesh extends Art {
  void hero(Game g,float x,float y,float size,boolean menu){
   int id=g.showHero(),c=MAIN[id],l=LIGHT[id],a=TRIM[id],dark=0x171942;
   int suit=g.gear(0),hat=g.gear(1),wings=g.gear(2),move=g.gear(7);
-  if(suit>0){c=Wardrobe.color[suit];a=Wardrobe.color[16-suit];}
+  if(suit>0){c=Wardrobe.color[suit];a=Wardrobe.color[1+(suit+7)%15];}
+  if(g.effect()>=50&&wings==0)wings=1+id%15;
+  if(g.form()){a=0xffdb39;c=mix(c,l,.38f);}
   float yaw=menu?.39f*(float)sin(g.t*1.65f)+.21f:g.face*.38f;
   float walk=menu?0:g.grounded?min(1,abs(g.vx)/230)*(float)sin(22*g.age):1;
   float bounce=menu?1.3f*(float)sin(g.t*3.9f):abs(walk)*1.6f;
@@ -142,6 +144,17 @@ class Mesh extends Art {
     float wave=(float)sin(g.t*6+i*.5)*3;
     box(s*(19+i*3),19+i*5+wave,-11,kind==3?16:9,10+i*2+kind*2,4,kind==3?1:3,mix(tint,WHITE,i*.14f),-s*(.42f+kind*.12f));
    }
+  }
+  if(g.form()){
+   int count=id==0?9:3+id%5;
+   for(int i=0;i<count;i++){
+    float u=(i-(count-1)*.5f)/(count-1),angle=-u*2.4f;
+    float w=(float)sin(g.t*7+i)*2;
+    box(u*73,23+17*abs(u)+w,-17,5,26,4,2,mix(l,c,.4f),angle);
+    box(u*91,37+9*abs(u)+w,-18,5,11,4,2,l,angle);
+   }
+   box(0,61,0,25,3,12,1,0xffdb38);
+   box(0,61,5,9,9,4,2,l,.785f);
   }
   box(0,19,-9,22,15,8,3,a);
   for(int s=-1;s<=1;s+=2){
@@ -184,6 +197,10 @@ class Mesh extends Art {
   if(id==6||id==9){box(2,b+15,0,3,11,3,1,WHITE,-.38f);box(4,b+20,0,7,7,7,3,id==6?a:l);}
   box(0,b,0,35,28,23,6,c);box(0,b-1,10.7f,31,21,6,5,id==4?0x363250:shade(c,.68f));
   box(0,b-1,13,29,18.5f,4,5,0x101332);box(-2,b+6.3f,15.1f,18,1.4f,.5f,.6f,0x3c467e);
+  if(suit>=13){
+   float z=(float)sin(g.t*4);
+   for(int s=-1;s<=1;s+=2)box(s*(20+2*z),b+z*3,0,4,6,4,1,l,g.t*2);
+  }
   if(id==10)box(0,b+9,11,38,4,12,1,dark);
   if(id==11)box(0,b-7,16,29,8,3,2,a);
   if(id==14)for(int i=-1;i<=1;i++)box(i*4,b-5,16,2,8,3,1,a);

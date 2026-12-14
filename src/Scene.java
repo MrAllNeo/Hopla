@@ -48,7 +48,7 @@ final class Scene extends Mesh {
   img(LOGO,197,logo,min(266,h*.315f));icon(SPARK,68,logo-19,24,GOLD,1);icon(SPARK,340,logo+18,20,GOLD,1);
   arrows(g.pos(.36f),50);
   panel(200,g.pos(.568f),232,40,WHITE);
-  word(Wardrobe.heroes[g.hero],200,g.pos(.568f),23,200,WHITE);
+  word(Wardrobe.heroes[g.hero]+"   •   Sv. "+g.levelOf(g.hero),200,g.pos(.568f),19,200,WHITE);
   button("Klasik   •   Gök Adalar",200,g.pos(.655f),272,41,false);
   action(g.playY(),Art.PLAY);
   panel(200,g.pos(.852f),251,29,WHITE);word("Basılı tutarak art arda zıpla",200,g.pos(.852f),14,224,WHITE);
@@ -60,8 +60,8 @@ final class Scene extends Mesh {
   arrows(g.pos(.38f),53);
   img(CARD,200,g.pos(.689f),344,min(245,h*.30f),WHITE,1);
   word(w.name(),200,g.pos(.592f),24,302,WHITE);
-  word(Wardrobe.ranks[w.rank()]+"   •   "+w.index+" / "+(w.cat==8?5:15),200,g.pos(.65f),16,280,Wardrobe.rankColor[w.rank()]);
-  word(w.owned(g)?"Koleksiyonunda":w.cost()+(w.money()==0?" altın":" elmas"),200,g.pos(.702f),15,297,0xa1faff);
+  word(Wardrobe.ranks[w.rank()]+"   •   "+w.index+" / "+(w.cat==8?5:19),200,g.pos(.65f),16,280,Wardrobe.rankColor[w.rank()]);
+  word(w.owned(g)?"Koleksiyonunda":w.index>=16?"Özel eşya":w.cost()+(w.money()==0?" altın":" elmas"),200,g.pos(.702f),15,297,0xa1faff);
   button(w.price(g),200,g.pos(.788f),277,min(58,h*.082f),!w.equipped(g));
  }
  void hud(Game g){
@@ -95,7 +95,7 @@ final class Scene extends Mesh {
   label(pause?Art.PAUSE:g.high>g.previous?NEWBEST:OVER,200,mid-124,41,GOLD);
   label(FLOOR,131,mid-65,19,0x8bfafa);label(MAX,269,mid-65,19,0x8bfafa);
   digits(g.high,131,mid-26,38,WHITE);digits(g.longest,269,mid-26,38,WHITE);
-  word("+"+g.gold+" altın    +"+g.gems+" elmas",200,mid+7,15,287,GOLD);
+  word("+"+g.gold+" altın   +"+g.gems+" elmas   +"+g.runXP+" XP",200,mid+7,15,287,GOLD);
   action(mid+59,pause?RESUME:RETRY);label(MENU,200,mid+131,23,WHITE);
  }
  void build(Game g){
@@ -137,13 +137,30 @@ final class Scene extends Mesh {
     if(g.type[i]==0)icon(DOT,x,y,7*a,WHITE,a);
     else{
      int pick=g.gear(g.type[i]==3?3:g.type[i]==2?4:5);
-     int tint=pick==0?LIGHT[id]:Wardrobe.color[pick];
+     int tint=pick==13?Wardrobe.color[1+i%15]:pick==0?LIGHT[id]:Wardrobe.color[pick];
      int shape=pick==0?id:pick;float z=(g.type[i]==2?22:16)*a;
      if(!g.eco&&!g.light)icon(GLOW,x,y,z*2.7f,tint,a*.75f);
      icon(symbols[shape%10],x,y,z+2,NAVY,a*.4f);icon(symbols[shape%10],x,y,z,(i%3==1)?WHITE:tint,a);
     }
    }
-   if(g.state==Game.PLAY)hud(g);else dialog(g);
+   if(g.state==Game.PLAY){
+    if(g.combo>=20||g.form()){
+     icon(GLOW,g.x,ph-24,105,LIGHT[id],.36f);
+     for(int j=0;j<8;j++){
+      float a=g.t*4+j*.785f;
+      icon(symbols[id%10],g.x+33*(float)cos(a),ph-24+36*(float)sin(a),9,LIGHT[id],.85f);
+     }
+    }
+    if(g.combo>=30&&!g.grounded){
+     for(int j=0;j<6;j++)img(TRACK,g.x+(j%2==0?-1:1)*(26+j*4),ph-52+j*11,2,34,WHITE,.62f);
+    }
+    hud(g);
+    if(g.flash>0){
+     img(BADGE,200,h*.34f,295,58,WHITE,1);
+     word("100 SERİ  •  EFSANE",200,h*.34f,24,260,GOLD);
+     img(TRACK,200,0,401,g.flash*22,NAVY,1);img(TRACK,200,h,401,g.flash*22,NAVY,1);
+    }
+   }else dialog(g);
   }
  }
 }

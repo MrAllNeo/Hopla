@@ -7,6 +7,7 @@ class Features {
   g.pickup[1]=2;g.x=g.px[1];g.y=88;g.collect(1);g.collect(1);check(g.gems==1);
   Profile p=new Profile();p.load(g.profile.encode());check(p.v[0]==107&&p.v[1]==1);
   g.shop.index=1;g.shop.buy(g);check(g.save[0]==47&&g.gear(0)==1);g.shop.buy(g);check(g.save[0]==47);g.shop.index=12;g.shop.buy(g);check(g.gear(0)==1);g.state=4;Scene scene=new Scene();for(int i=0;i<9;i++){g.shop.cat=i;g.shop.index=1;for(int j=0;j<16;j++){scene.build(g);g.shop.step(g,1);}}
+  g=new Game();g.start();for(int i=1;i<=1200;i++){g.combo=i;g.advance(i,1);g.high=i;if(i==100)check(g.flash>0);if(i==75)check(g.form());}check(g.levelOf(0)==100&&g.levelOf(1)==1);g.combo=0;check(g.form());g.hero=1;check(!g.form());g.shop.index=18;g.save[0]=50000;g.shop.buy(g);check(g.gear(0)==0);
   System.out.println("Ekonomi ve kayıt tamam");
  }
 }

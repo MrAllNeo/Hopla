@@ -2,6 +2,11 @@ package tr.hopla.summit;
 import static java.lang.Math.*;
 class Game {
  static final int SHOP=4,TRAVEL=5,TASKS=6,SCORES=7;
+ int levelOf(int id){return Math.min(100,1+save[Profile.XP+id]/240);}
+ int runXP;
+ float flash;
+ boolean form(){return (state==PLAY&&combo>=75)||levelOf(showHero())>=100;}
+ int effect(){return state==PLAY?combo:0;}
  final Wardrobe shop=new Wardrobe();
  int showHero(){return state==SHOP&&shop.cat==8?shop.index+9:hero;}
  int gear(int cat){return shop.preview(this,cat);}
@@ -27,6 +32,10 @@ class Game {
   if(k>save[Profile.TOP]&&!recordPaid){amount+=100;recordPaid=true;}
   save[Profile.TOP]=max(save[Profile.TOP],k);save[Profile.TOTAL]+=delta;
   save[Profile.STREAK]=max(save[Profile.STREAK],combo);
+  int xp=delta*10+Math.min(10,combo);
+  runXP+=xp;
+  save[Profile.XP+hero]=min(23760,save[Profile.XP+hero]+xp);
+  if(combo==100)flash=1.2f;
   earn(amount,0);
  }
 
@@ -63,7 +72,7 @@ class Game {
  void clear(){dir=0;held=false;buffer=0;}
  void start(){
   clear();attempt++;seed=628417+7919*attempt;
-  mapSeed=seed;gold=gems=loot=0;recordPaid=false;
+  runXP=0;flash=0;mapSeed=seed;gold=gems=loot=0;recordPaid=false;
   for(int i=0;i<POOL;i++)life[i]=0;
   high=level=combo=longest=next=0;x=200;face=1;
   age=y=vx=vy=cam=wait=boost=trail=pose=banner=coyote=tilt=0;
@@ -100,13 +109,13 @@ class Game {
  void tick(){
   final float d=STEP;t+=d;bob=max(0,bob-d);
   if(state!=PLAY)return;
-  age+=d;pose=max(0,pose-d);banner=max(0,banner-d);
+  flash=max(0,flash-d);age+=d;pose=max(0,pose-d);banner=max(0,banner-d);
   if(dir!=0){vx=clamp(vx+dir*(grounded?1760:1290)*d,-352,352);face=dir;}
   else vx*=grounded?.853f:.971f;
   if(grounded){wait+=d;coyote=.095f;if(wait>.64f)combo=0;}else coyote-=d;
   if((held||buffer>0)&&coyote>0){
    float k=min(1,abs(vx)/305);boost=120+143*k*k+min(48,combo*8);
-   vy=(float)sqrt(3200*boost);flip=boost>=186;coyote=buffer=0;grounded=false;started=true;wait=0;sfx=0;burst(false);if(gear(3)>0)for(int j=0;j<6;j++)puff(x,y,3,j*48-120,150,.35f);
+   vy=(float)sqrt(3200*boost);flip=boost>=186||combo>=30||gear(7)>0;coyote=buffer=0;grounded=false;started=true;wait=0;sfx=0;burst(false);if(gear(3)>0)for(int j=0;j<6;j++)puff(x,y,3,j*48-120,150,.35f);
   }
   buffer-=d;x+=vx*d;
   if(x<17||x>383){x=clamp(x,17,383);vx=-vx*.90f;face=vx>0?1:-1;}
@@ -128,8 +137,9 @@ class Game {
    }
   }
   collect(Math.round(y/GAP));
+  if(combo>=5&&grounded&&((int)(age*120)%10==0))puff(x,y,1,55*face,120,.24f);
   if((combo>=3||gear(4)>0)&&!grounded){
-   trail-=d;if(trail<=0){puff(x-face*9,y+20,2,rnd(50)-25,rnd(45)-20,.36f);trail=(eco||light)?.055f:.026f;}
+   trail-=d;if(trail<=0){puff(x-face*9,y+20,2,rnd(50)-25,rnd(45)-20,.36f);trail=(eco||light)?.055f:combo>=10?.018f:.035f;}
   }
   for(int i=0;i<POOL;i++)if(life[i]>0){life[i]-=d;ex[i]+=evx[i]*d;ey[i]+=evy[i]*d;evy[i]-=d*(type[i]==2?30:460);}
   float goal=max(high*GAP-62,y-h*.20f);

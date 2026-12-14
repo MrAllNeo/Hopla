@@ -1,4 +1,4 @@
-# Hopla! 2.0 geliştirme günlüğü
+# Hopla! 2.0.1 geliştirme günlüğü
 
 ## Başlangıç
 
@@ -51,3 +51,11 @@ Modüller ayrı Git kayıtlarında saklandı. Paketleme sırasında erişilebili
 ## 11 • Akrobasi izleri ve 2.0.1 güncellemesi
 
 Takla, Vida, Çift takla ve Salto hareketlerine renkli izler eklendi. Mağaza ve oyun aynı çizim kodunu kullanıyor. Zıplama yönü kalkışta sabitleniyor. 15 karakter, 15 mağaza eşyası ve 4 özel hareket, OTO ve EKO ile 570 zıplama testini geçti. Yoğun sahnenin zirvesi 14.364 / 16.000 köşe oldu. Paket adı ve imza korundu.
+
+## 12 • Güncelleme ve eski kayıtların doğrulanması
+
+14 Aralık 2026. 2.0.0 ile oluşturulan 15 kayıt 2.0.1 ile açıldı. Her birinde cüzdan, deneyim, rekor, envanter ve seçili hareket aynı kaldı. Her hareket ilk zıplayışta efekt üretti.
+
+Android 10 emülatöründe 2.0.0 kaldırılmadan 2.0.1 yüklendi. İkinci kat rekoru ve 102 altın korundu. Emülatörün sistem arayüzü geçici olarak yanıt vermedi. Sistem yanıt vermeye başlayınca Günbatımı Takla satın alındı. Kalan 42 altın, seçili hareket ve turuncu iz doğrulandı. Gerçek telefonda performans ölçümü yapılmadı.
+
+Hopla-2.0.1.apk SHA-256 değeri `1795ee563f347582ef154e6ad755a17b98bee1e9dfcc6a48519b41aceea47a37`. Paylaşılan kurulum dosyasıyla özel Drive kopyasının değerleri aynı.

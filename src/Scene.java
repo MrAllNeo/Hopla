@@ -107,7 +107,7 @@ final class Scene extends Mesh {
    label(N10,65,y+48,14,GOLD);digits(g.combo,89,y+48,18,GOLD);
    if(g.combo>=3)icon(symbols[g.hero%10],135,y+48,26,LIGHT[g.hero],1);
   }
-  if(g.banner>0){img(BADGE,200,g.h*.246f,239,54,WHITE,1);word(Route.names[sky]+" • "+(g.high/16+1),200,g.h*.246f,20,207,GOLD);}
+  if(g.banner>0&&!g.guard.active&&g.guard.won<=0){img(BADGE,200,g.h*.246f,239,54,WHITE,1);word(Route.names[sky]+" • "+(g.high/16+1),200,g.h*.246f,20,207,GOLD);}
   for(int i=0;i<3;i++){
    boolean press=i==0?g.dir<0:i==1?g.dir>0:g.held;
    float x=i==2?331:60+104*i,size=(i==2?111:94)*(press?.91f:1),yy=b+(press?4:0);
@@ -142,7 +142,7 @@ final class Scene extends Mesh {
     deck(g.px[k&63],yy,g.pw[k&63],g.route.sky(k)%6,k!=0&&k%ZONE==0,false,delta>=0&&delta<220?g.x-g.px[k&63]:999,delta);
    }
   }
-  heroStart=n;
+  if(!menu&&g.guard.active)g.guard.model(this,g);heroStart=n;
   if(menu)hero(g,200,deckY-4-g.bob*35,min(2.95f,h*.00328f),true);
   else hero(g,g.x,ph-1,1,false);
   overlay=n;int id=g.showHero();
@@ -182,7 +182,7 @@ final class Scene extends Mesh {
     if(g.combo>=30&&!g.grounded){
      for(int j=0;j<6;j++)img(TRACK,g.x+(j%2==0?-1:1)*(26+j*4),ph-52+j*11,2,34,WHITE,.62f);
     }
-    routeFX(g);hud(g);
+    routeFX(g);g.guard.draw(this,g);hud(g);
     if(g.flash>0){
      img(BADGE,200,h*.34f,295,58,WHITE,1);
      word("100 SERİ  •  EFSANE",200,h*.34f,24,260,GOLD);

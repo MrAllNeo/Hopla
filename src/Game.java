@@ -7,6 +7,7 @@ class Game {
  float flash;
  boolean form(){return (state==PLAY&&combo>=75)||levelOf(showHero())>=100;}
  int effect(){return state==PLAY?combo:0;}
+ final Guardian guard=new Guardian();
  final Route route=new Route();
  String reason="";
  void finish(String message){
@@ -80,7 +81,7 @@ class Game {
  void clear(){dir=0;held=false;buffer=0;}
  void start(){
   clear();attempt++;seed=628417+7919*attempt;
-  reason="";route.init(this);runXP=0;flash=0;layout=mapSeed=seed;gold=gems=loot=0;recordPaid=false;
+  reason="";guard.reset();route.init(this);runXP=0;flash=0;layout=mapSeed=seed;gold=gems=loot=0;recordPaid=false;
   for(int i=0;i<POOL;i++)life[i]=0;
   high=level=combo=longest=next=0;x=200;face=1;
   age=y=vx=vy=cam=wait=boost=trail=pose=banner=coyote=tilt=0;
@@ -119,7 +120,7 @@ class Game {
  void tick(){
   final float d=STEP;t+=d;bob=max(0,bob-d);
   if(state!=PLAY)return;
-  route.update(this);if(state!=PLAY)return;
+  route.update(this);guard.tick(this);if(state!=PLAY)return;
   flash=max(0,flash-d);age+=d;pose=max(0,pose-d);banner=max(0,banner-d);
   if(dir!=0){vx=clamp(vx+dir*(grounded?1760:1290)*d,-352,352);face=dir;}
   else vx*=grounded?(route.map==2?.991f:.853f):.971f;
@@ -142,7 +143,7 @@ class Game {
      int delta=k-high;if(route.mode==3&&delta<=0){finish("Seri bozuldu");return;}combo=delta>0?combo+1:0;longest=max(longest,combo);level=k;sfx=1;
      if(delta>0){
       if(k/ZONE!=high/ZONE){banner=1.45f;sfx=4;}else if(combo>=3)sfx=2;
-      advance(k,delta);high=k;route.record(this);
+      advance(k,delta);high=k;route.record(this);guard.cross(this);
      }
      burst(combo>=3);if(gear(5)>0)for(int j=0;j<8;j++)puff(x,y,4,j*45-157,110,.34f);
     }

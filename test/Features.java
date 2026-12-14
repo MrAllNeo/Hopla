@@ -10,6 +10,7 @@ class Features {
   g=new Game();g.start();for(int i=1;i<=1200;i++){g.combo=i;g.advance(i,1);g.high=i;if(i==100)check(g.flash>0);if(i==75)check(g.form());}check(g.levelOf(0)==100&&g.levelOf(1)==1);g.combo=0;check(g.form());g.hero=1;check(!g.form());g.shop.index=18;g.save[0]=50000;g.shop.buy(g);check(g.gear(0)==0);
   for(int m=0;m<7;m++)for(int t=0;t<10;t++){g=new Game();g.save[9]=m;g.save[10]=t;g.start();g.held=true;for(int k=0;k<600;k++){if(k%4==0)g.dir=Sim.controller(g);g.tick();}scene.build(g);if(g.state==1&&g.route.timed()){g.route.clock=61;g.tick();check(g.state==2);}}
   g=new Game();g.save[9]=6;g.route.day=132;g.start();float target=g.px[7];g.start();check(target==g.px[7]);g.state=5;g.route.view=3;g.route.choose(g,200,.78f);check(g.state==5);g.save[0]=1000;g.route.choose(g,200,.78f);check(g.save[10]==3&&g.save[243]==1);
+  g=new Game();g.save[9]=1;g.start();g.high=100;g.guard.cross(g);check(g.guard.active);g.guard.cycle=1.28f;g.guard.tick(g);check(g.guard.lives==2);scene.build(g);g.high=112;g.guard.cross(g);g.guard.cross(g);check(g.save[6]==1&&g.save[361]==1&&g.gems==8);
   System.out.println("Ekonomi ve kayıt tamam");
  }
 }

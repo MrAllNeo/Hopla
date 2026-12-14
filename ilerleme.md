@@ -19,3 +19,7 @@ Sekiz kategoride 120 kozmetik, beş yeni karakter ve altı nadirlik sınıfı. �
 ## 04 • Kuleler, yedi oyun modu ve müzik
 
 10 kule, 11 özgün müzik döngüsü, klasik, macera, 60 saniye, hardcore, altın avı, kaçış ve günlük rota. Tema dizi sınırı düzeltildi. Fizik ve satın alma testleri tamamlandı. Macera muhafızları sonraki modülde.
+
+## 05 • Macera muhafızları
+
+Her 100 katta üç canla 12 katlık kaçış. Sekiz muhafız, dört farklı tehlike deseni ve yalnızca zaferle açılan sekiz kozmetik. Hasar ve ödül tekrarları denetlendi.

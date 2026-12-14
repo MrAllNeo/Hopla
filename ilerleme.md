@@ -35,3 +35,11 @@ Klasik Gök Adalar rekoru yalnızca Gönder ile paylaşılır. HTTPS sunucusu ay
 ## 08 • Görsel denetim ve yük testleri
 
 Yeni kulelerin manzaraları, lav ve tehlike uyarıları düzeltildi. Kule seçimi menüye döner. Sıradaki hedefe dokunmak görev sayfasını açar. 90. seviyede 30 elmas verilir. Otomatik oyuncu 80 denemenin tamamında 96. kata ulaştı. 15.360 genel ve 6.000 yoğun sahne sınandı. En yüksek kullanım 14.046 / 16.000 köşe oldu.
+
+## 09 • Android 2.0.0 paketi ve kurulum testi
+
+14 Aralık 2026. APK imzası (v1, v2, v3) ve hizalaması doğrulandı. Android 10 emülatöründe kurulum, açılış, sıçrama ve duraklatma denendi. Zorla kapatıp tekrar açınca 102 altın ve 2. kat rekoru korundu. Gerçek düşük donanımda FPS ölçümü yapılmadı. Hopla! 2 eski sürümün yanına kurulur. Kayıtlar ayrı tutulur.
+
+Google Drive kopyasının SHA-256 değeri derlemeyle eşleşti. APK SHA-256 değeri `7524e48bd1fdc275fd04cccf601edc002c1f52bbb70d0c11f5af2e2f5f6dd109`.
+
+Modüller ayrı Git kayıtlarında saklandı. Paketleme sırasında erişilebilir bir Hopla deposu bulunmadığı için GitHub aktarımı bekliyor. Genel skor sunucusu henüz yayında değil.

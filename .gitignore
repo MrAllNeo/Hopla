@@ -5,3 +5,4 @@ build/
 *.idsig
 *.env
 __pycache__/
+*.sqlite3*

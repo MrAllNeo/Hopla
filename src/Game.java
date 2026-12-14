@@ -8,17 +8,18 @@ class Game {
  boolean form(){return (state==PLAY&&combo>=75)||levelOf(showHero())>=100;}
  int effect(){return state==PLAY?combo:0;}
  final Guardian guard=new Guardian();
+ final Goals goals=new Goals();
  final Route route=new Route();
  String reason="";
  void finish(String message){
   if(state!=PLAY)return;
-  reason=message;state=END;clear();sfx=3;dirty=true;
+  save[Profile.RUNS]++;reason=message;state=END;clear();sfx=3;dirty=true;
  }
  final Wardrobe shop=new Wardrobe();
  int showHero(){return state==SHOP&&shop.cat==8?shop.index+9:hero;}
  int gear(int cat){return shop.preview(this,cat);}
  float pos(float u){return top()+(h-foot-top()-16)*u;}
- void navigate(int tab){if(tab==2){route.view=save[Profile.TOWER];route.selected=save[Profile.MODE];}state=tab==0?HOME:tab+3;clear();sfx=5;}
+ void navigate(int tab){if(tab==2||tab==4){route.view=save[Profile.TOWER];route.selected=save[Profile.MODE];}state=tab==0?HOME:tab+3;clear();sfx=5;}
  final Profile profile=new Profile();
  final int[] save=profile.v;
  final int[] pickup=new int[64];
@@ -31,7 +32,7 @@ class Game {
   int i=floor&63;
   if(floor<1||floor>=next||pickup[i]==0||abs(px[i]-x)>22||abs(y-floor*GAP)>29)return;
   boolean jewel=pickup[i]==2;
-  pickup[i]=0;loot++;save[Profile.LOOT]++;earn(jewel?0:4,jewel?1:0);sfx=5;route.record(this);
+  pickup[i]=0;loot++;save[Profile.LOOT]++;save[Goals.WEEKLY+1]++;earn(jewel?0:4,jewel?1:0);sfx=5;route.record(this);
   for(int j=0;j<4;j++)puff(x,y+15,0,60*j-90,115,.28f);
  }
  void advance(int k,int delta){
@@ -39,6 +40,7 @@ class Game {
   if(k>save[Profile.TOP]&&!recordPaid){amount+=100;recordPaid=true;}
   save[Profile.TOP]=max(save[Profile.TOP],k);save[Profile.TOTAL]+=delta;
   save[Profile.STREAK]=max(save[Profile.STREAK],combo);
+  goals.climbed(this,delta);
   int xp=delta*10+Math.min(10,combo);
   runXP+=xp;
   save[Profile.XP+hero]=min(23760,save[Profile.XP+hero]+xp);
@@ -81,7 +83,7 @@ class Game {
  void clear(){dir=0;held=false;buffer=0;}
  void start(){
   clear();attempt++;seed=628417+7919*attempt;
-  reason="";guard.reset();route.init(this);runXP=0;flash=0;layout=mapSeed=seed;gold=gems=loot=0;recordPaid=false;
+  reason="";goals.reset(this);guard.reset();route.init(this);runXP=0;flash=0;layout=mapSeed=seed;gold=gems=loot=0;recordPaid=false;
   for(int i=0;i<POOL;i++)life[i]=0;
   high=level=combo=longest=next=0;x=200;face=1;
   age=y=vx=vy=cam=wait=boost=trail=pose=banner=coyote=tilt=0;
@@ -96,6 +98,8 @@ class Game {
    if(abs(b-top())<26&&a>276){if(a>340)mute=!mute;else eco=!eco;dirty=true;sfx=5;return;}
    if(u>.897f){navigate(min(4,(int)(a/80)));return;}
    if(state==SHOP){shop.click(this,a,u);return;}
+   if(state==TASKS)goals.click(this,a,u);
+   if(state==SCORES&&u<.23f)route.view=(route.view+(a<200?9:1))%10;
    if(state==TRAVEL)route.choose(this,a,u);
    if(state>=TRAVEL)return;
   }
@@ -118,7 +122,7 @@ class Game {
   for(int j=0;j<n;j++)puff(x,y+7,hot?1:0,rnd(310)-155,rnd(186)+20,hot?.52f:.24f);
  }
  void tick(){
-  final float d=STEP;t+=d;bob=max(0,bob-d);
+  final float d=STEP;t+=d;goals.seconds=max(0,goals.seconds-d);bob=max(0,bob-d);
   if(state!=PLAY)return;
   route.update(this);guard.tick(this);if(state!=PLAY)return;
   flash=max(0,flash-d);age+=d;pose=max(0,pose-d);banner=max(0,banner-d);

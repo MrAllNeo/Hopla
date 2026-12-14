@@ -11,6 +11,7 @@ class Features {
   for(int m=0;m<7;m++)for(int t=0;t<10;t++){g=new Game();g.save[9]=m;g.save[10]=t;g.start();g.held=true;for(int k=0;k<600;k++){if(k%4==0)g.dir=Sim.controller(g);g.tick();}scene.build(g);if(g.state==1&&g.route.timed()){g.route.clock=61;g.tick();check(g.state==2);}}
   g=new Game();g.save[9]=6;g.route.day=132;g.start();float target=g.px[7];g.start();check(target==g.px[7]);g.state=5;g.route.view=3;g.route.choose(g,200,.78f);check(g.state==5);g.save[0]=1000;g.route.choose(g,200,.78f);check(g.save[10]==3&&g.save[243]==1);
   g=new Game();g.save[9]=1;g.start();g.high=100;g.guard.cross(g);check(g.guard.active);g.guard.cycle=1.28f;g.guard.tick(g);check(g.guard.lives==2);scene.build(g);g.high=112;g.guard.cross(g);g.guard.cross(g);check(g.save[6]==1&&g.save[361]==1&&g.gems==8);
+  g=new Game();g.route.day=20613;g.goals.reset(g);g.save[332]=300;g.save[333]=5;g.save[334]=7;g.goals.click(g,200,.75f);int bonus=g.save[0];g.goals.click(g,200,.75f);check(g.save[0]==bonus&&bonus>=300);g.route.day++;g.goals.reset(g);check(g.save[332]==0);g.save[3]=50;g.goals.page=2;g.goals.click(g,300,.253f);g.goals.click(g,300,.253f);check(g.save[360]==1&&g.save[0]==bonus+100);
   System.out.println("Ekonomi ve kayıt tamam");
  }
 }

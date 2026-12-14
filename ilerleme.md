@@ -23,3 +23,7 @@ Sekiz kategoride 120 kozmetik, beş yeni karakter ve altı nadirlik sınıfı. �
 ## 05 • Macera muhafızları
 
 Her 100 katta üç canla 12 katlık kaçış. Sekiz muhafız, dört farklı tehlike deseni ve yalnızca zaferle açılan sekiz kozmetik. Hasar ve ödül tekrarları denetlendi.
+
+## 06 • Görevler, sandıklar, başarımlar ve rekorlar
+
+Günlük ve haftalık üçer hedef, iki sandık, sekiz unvan ve özel ödüller. Tur sonunda yaklaşan ödül gösterilir. Tekrar ödül, tarihin yenilenmesi ve unvan testleri geçti.

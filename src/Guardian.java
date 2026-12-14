@@ -15,7 +15,7 @@ final class Guardian {
    lives=3;cycle=0;impact=0;target=g.x;g.sfx=4;
   }
   if(active&&g.high>=base+12){
-   active=false;won=2;g.save[Profile.BOSS]++;g.save[361+4*kind]=1;
+   active=false;won=2;g.save[Profile.BOSS]++;g.save[Goals.WEEKLY+3]++;g.save[361+4*kind]=1;
    g.earn(240,8);g.sfx=4;g.burst(true);
   }
  }

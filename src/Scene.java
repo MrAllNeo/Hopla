@@ -51,7 +51,10 @@ final class Scene extends Mesh {
   word(Wardrobe.heroes[g.hero]+"   •   Sv. "+g.levelOf(g.hero),200,g.pos(.568f),19,200,WHITE);
   button(Route.modes[g.save[9]]+"  •  "+Route.names[g.save[10]],200,g.pos(.655f),272,41,false);
   action(g.playY(),Art.PLAY);
-  panel(200,g.pos(.852f),251,29,WHITE);word("Basılı tutarak art arda zıpla",200,g.pos(.852f),14,224,WHITE);
+  panel(200,g.pos(.852f),306,29,WHITE);
+  word(g.save[2]==0?"Basılı tutarak art arda zıpla":g.goals.next(g),200,g.pos(.852f),14,282,WHITE);
+  if(g.save[8]>0){panel(200,g.pos(.237f),188,27,WHITE);word(Goals.title[g.save[8]-1],200,g.pos(.237f),13,172,GOLD);}
+  gauge(200,g.pos(.568f)+18,175,g.levelOf(g.hero)==100?1:(g.save[220+g.hero]%240)/240f);
  }
  void shop(Game g){
   Wardrobe w=g.shop;float h=g.h;
@@ -63,6 +66,50 @@ final class Scene extends Mesh {
   word(Wardrobe.ranks[w.rank()]+"   •   "+w.index+" / "+(w.cat==8?5:19),200,g.pos(.65f),16,280,Wardrobe.rankColor[w.rank()]);
   word(w.owned(g)?"Koleksiyonunda":w.index>=16?"Özel eşya":w.cost()+(w.money()==0?" altın":" elmas"),200,g.pos(.702f),15,297,0xa1faff);
   button(w.price(g),200,g.pos(.788f),277,min(58,h*.082f),!w.equipped(g));
+ }
+ static final String[] periods={"Günlük","Haftalık","Unvan I","Unvan II"};
+ void gauge(float x,float y,float w,float fraction){
+  img(TRACK,x,y,w,6,0x6768ad,1);
+  float f=w*clamp(fraction,0,1);if(f>0)img(TRACK,x-(w-f)*.5f,y,f,6,0x65fcd5,1);
+ }
+ void goals(Game g){
+  Goals a=g.goals;int p=a.page;
+  for(int i=0;i<4;i++)button(periods[i],50+i*100,g.pos(.103f),95,40,p==i);
+  img(CARD,200,g.pos(.511f),371,g.h*.644f,WHITE,1);
+  if(p<2){
+   for(int j=0;j<3;j++){
+    int i=3*p+j,n=a.progress(g,i),limit=Goals.limit[i];
+    float y=g.pos(.25f+j*.141f);
+    icon(j==0?UP:j==1?BOLT:SPARK,54,y,23,n>=limit?GOLD:0x85eaff,1);
+    word(Goals.tasks[i],160,y,15,182,WHITE);
+    word(min(n,limit)+" / "+limit,306,y,14,84,GOLD);
+    gauge(200,y+26,293,n/(float)limit);
+   }
+   boolean taken=g.save[(p==0?Goals.DAILY:Goals.WEEKLY)+4]>0;
+   word(a.seconds>0?a.notice:"Üç görevi bitir, sandığı aç",200,g.pos(.657f),15,307,0x93ffff);
+   button(taken?"Ödül alındı":a.ready(g,p)?"Sandığı aç":"Sandık kilitli",200,g.pos(.759f),263,g.h*.08f,!taken&&a.ready(g,p));
+  }else{
+   for(int j=0;j<4;j++){
+    int i=(p-2)*4+j,n=a.value(g,i),limit=Goals.target[i];float y=g.pos(.253f+j*.151f);
+    boolean have=g.save[360+4*i]>0;
+    word(Goals.title[i],144,y-11,17,204,WHITE);
+    word(min(n,limit)+" / "+limit+" "+Goals.unit[i],144,y+11,13,182,0x85faff);
+    button(have?(g.save[8]==i+1?"Seçili":"Tak"):n>=limit?"Ödülü al":"Kilitli",301,y,99,38,n>=limit&&!have);
+    gauge(200,y+g.h*.052f,295,n/(float)limit);
+   }
+   word(a.seconds>0?a.notice:"Unvanı takmak için satıra dokun",200,g.pos(.825f),14,315,GOLD);
+  }
+ }
+ void scores(Game g){
+  img(CARD,200,g.pos(.457f),373,g.h*.74f,WHITE,1);
+  word(Route.names[g.route.view],200,g.pos(.153f),24,231,GOLD);arrows(g.pos(.153f),40);
+  for(int j=0;j<7;j++){
+   float y=g.pos(.256f+j*.076f);
+   icon(j==1?BOLT:j==4?SPARK:CUP,57,y,22,WHITE,1);
+   word(Route.modes[j],165,y,16,172,WHITE);
+   digits(g.save[260+10*j+(j==6?0:g.route.view)],307,y,18,GOLD);
+  }
+  word(g.save[2]+" kat   •   "+g.save[5]+" hazine   •   "+g.save[6]+" zafer",200,g.pos(.793f),14,314,0x76fffb);
  }
  void routePage(Game g){
   Route r=g.route;
@@ -119,12 +166,12 @@ final class Scene extends Mesh {
  void dialog(Game g){
   boolean pause=g.state==Game.PAUSE;float mid=g.h*.5f;
   tex(0,0,400,g.h,.5f,.5f,.5f,.5f,0x090731,.58f);
-  img(CARD,200,mid,333,368,WHITE,1);
+  img(CARD,200,mid,348,414,WHITE,1);
   word(pause?"MOLA":g.route.points(g)>g.previous?"YENİ REKOR!":g.reason,200,mid-126,29,300,GOLD);
   if(g.route.mode==4)word("HAZİNE",131,mid-65,15,100,WHITE);else label(FLOOR,131,mid-65,19,0x8bfafa);label(MAX,269,mid-65,19,0x8bfafa);
   digits(g.route.points(g),131,mid-26,38,WHITE);digits(g.longest,269,mid-26,38,WHITE);
   word("+"+g.gold+" altın   +"+g.gems+" elmas   +"+g.runXP+" XP",200,mid+7,15,287,GOLD);
-  action(mid+59,pause?RESUME:RETRY);label(MENU,200,mid+131,23,WHITE);
+  action(mid+59,pause?RESUME:RETRY);label(MENU,200,mid+131,23,WHITE);word(g.goals.next(g),200,mid+172,14,302,0x9effff);
  }
  void build(Game g){
   n=0;boolean menu=g.state==Game.HOME||g.state>=Game.SHOP;
@@ -158,7 +205,7 @@ final class Scene extends Mesh {
     int tint=choice>0?Wardrobe.color[choice]:LIGHT[id];
     icon(GLOW,x,y,53,tint,.73f);icon(symbols[(choice==0?id:choice)%10],x,y,13+j%3*4,tint,1);
    }
-   header(g);if(g.state==Game.HOME)home(g);else if(g.state==Game.SHOP)shop(g);else if(g.state==Game.TRAVEL)routePage(g);
+   header(g);if(g.state==Game.HOME)home(g);else if(g.state==Game.SHOP)shop(g);else if(g.state==Game.TRAVEL)routePage(g);else if(g.state==Game.TASKS)goals(g);else scores(g);
   }else{
    for(int i=0;i<POOL;i++)if(g.life[i]>0){
     float x=g.ex[i],y=base+(g.cam-g.ey[i]),a=min(1,g.life[i]*4);
